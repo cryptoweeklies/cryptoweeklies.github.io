@@ -1,0 +1,486 @@
+
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.3/css/jquery.dataTables.css">
+            <script type="text/javascript" charset="utf8" src="https://code.jquery.com/jquery-3.5.1.js"></script>
+            <script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.11.3/js/jquery.dataTables.js"></script>
+            <style>
+                body { background-color: #050811; color: #d1d5db; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 30px 15px; }
+                .container { max-width: 1400px; margin: 0 auto; }
+                .forecast-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 25px; }
+                .metric-card { background-color: #0b0e14; border: 1px solid #1e293b; border-radius: 12px; padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+                .metric-title { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin: 0; font-weight: bold; }
+                .metric-value { font-size: 1.8rem; font-weight: 800; color: #ffffff; margin: 5px 0 0 0; font-family: monospace; }
+                .chart-card { background-color: #0b0e14; border: 1px solid #1e293b; border-radius: 12px; padding: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); margin-bottom: 30px; width: 100%; box-sizing: border-box; }
+                .table-container { background-color: #0b0e14; border: 1px solid #1e293b; border-radius: 8px; padding: 20px; margin-bottom: 30px; overflow-x: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+                .text-card { background-color: #0f141e; border-left: 4px solid #3b82f6; border-radius: 8px; padding: 25px; line-height: 1.7; }
+                h2 { color: #ffffff; margin-top: 0; border-bottom: 1px solid #1e293b; padding-bottom: 10px; font-size: 1.2rem; }
+                .dataTables_wrapper { color: #94a3b8 !important; font-size: 0.95rem; }
+                .dataTables_wrapper label { color: #94a3b8 !important; font-weight: 500; }
+                .dataTables_wrapper .dataTables_filter input, .dataTables_wrapper .dataTables_length select { background-color: #0b0e14 !important; color: #ffffff !important; border: 1px solid #1e293b; border-radius: 6px; padding: 8px 12px; margin-left: 8px; outline: none; }
+                .dataTables_wrapper .dataTables_filter input:focus { border-color: #3b82f6; }
+                .dataTables_wrapper .dataTables_paginate .paginate_button { color: #cbd5e1 !important; border: 1px solid transparent; }
+                .dataTables_wrapper .dataTables_paginate .paginate_button.current { background: #3b82f6 !important; color: white !important; border: none; border-radius: 4px; }
+                .dataTables_info { color: #94a3b8 !important; }
+                .data-table { width: 100%; border-collapse: collapse; text-align: right; font-family: monospace; font-size: 0.9rem; }
+                .data-table th { background-color: #0f141e; color: #f8fafc; padding: 14px 12px; border-bottom: 2px solid #3b82f6; text-align: center; text-transform: uppercase; font-family: -apple-system, sans-serif; white-space: nowrap; font-size: 0.8rem; }
+                .data-table td { padding: 12px; border-bottom: 1px solid #1e293b; color: #d1d5db; text-align: center; vertical-align: middle; }
+                .data-table tr { background-color: #0b0e14 !important; }
+                .data-table tr:hover { background-color: #1e293b !important; cursor: crosshair; }
+                .data-table td:first-child { text-align: left; font-weight: bold; color: #ffffff; background-color: #0f141e !important; }
+                .data-table th:first-child { text-align: left; background-color: #0f141e !important; color: #f8fafc; }
+                #forecastTable thead th:nth-child(2), #forecastTable tbody td:nth-child(2) { background-color: blue !important; color: white !important; font-weight: bold; border-color: #1e293b !important; }
+                #forecastTable thead th:nth-child(3), #forecastTable tbody td:nth-child(3) { background-color: green !important; color: white !important; font-weight: bold; border-color: #1e293b !important; }
+                #forecastTable thead th:nth-child(4), #forecastTable tbody td:nth-child(4) { background-color: lime !important; color: black !important; font-weight: bold; border-color: #1e293b !important; }
+                #forecastTable thead th:nth-child(5), #forecastTable tbody td:nth-child(5) { background-color: pink !important; color: black !important; font-weight: bold; border-color: #1e293b !important; }
+                #forecastTable thead th:nth-child(6), #forecastTable tbody td:nth-child(6) { background-color: yellow !important; color: black !important; font-weight: bold; border-color: #1e293b !important; }
+                #forecastTable thead th:nth-child(7), #forecastTable tbody td:nth-child(7) { background-color: orange !important; color: black !important; font-weight: bold; border-color: #1e293b !important; }
+                #forecastTable thead th:nth-child(8), #forecastTable tbody td:nth-child(8) { background-color: red !important; color: white !important; font-weight: bold; border-color: #1e293b !important; }
+                @media (max-width: 768px) {
+                    .forecast-grid { grid-template-columns: 1fr; }
+                    .metric-value { font-size: 1.8rem; }
+                }
+            </style>
+            <script>
+                $(document).ready(function() {
+                    $('#forecastTable').DataTable({ "pageLength": 10, "order": [] });
+                });
+            </script>
+        <!-- cw:seo-head -->
+<meta name="apple-itunes-app" content="app-id=6815463434" />
+<script data-cw-analytics>(function(){if(window.top!==window.self)return;var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token":"05b13bdf423f4331960046d4a74f032b"}');document.head.appendChild(s);})();</script>
+<script data-cw-android-bar>(function(){try{if(window.top!==window.self)return;var u=String(navigator.userAgent||"");if(u.indexOf("Android")<0||u.indexOf("CryptoWeekliesApp")>=0)return;try{if(localStorage.getItem("cwAppBannerDismissed")==="1")return;}catch(e){}var show=function(){var d=document,b=d.body;if(!b||d.getElementById("cw-android-bar")||d.getElementById("app-smart-banner"))return;var bar=d.createElement("div");bar.id="cw-android-bar";bar.setAttribute("role","complementary");bar.setAttribute("aria-label","Get the CryptoWeeklies Android app");bar.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:2147483000;display:flex;align-items:center;gap:11px;margin:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));background:rgba(7,10,19,.97);border-top:1px solid rgba(61,220,132,.32);box-shadow:0 -8px 24px rgba(0,0,0,.45);box-sizing:border-box;text-align:left;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif";var N="http://www.w3.org/2000/svg",g=d.createElementNS(N,"svg");g.setAttribute("viewBox","0 0 24 24");g.setAttribute("aria-hidden","true");g.setAttribute("width","30");g.setAttribute("height","30");g.style.cssText="flex:0 0 auto";[["#00A0FF","M1.6 1.4a2 2 0 0 0-.47 1.4v18.4c0 .58.17 1.05.5 1.4l.06.06L12 12.12v-.24z"],["#FFC107","M15.5 8.45 3.34 1.55C2.62 1.15 1.99 1.2 1.6 1.6L12 12z"],["#00E676","m15.4 15.6-3.4-3.48v-.24L15.4 8.4l.08.05 4.1 2.33c1.17.66 1.17 1.75 0 2.42l-4.1 2.33z"],["#FF3A44","M15.5 15.55 12 12 1.6 22.4c.39.4 1.02.45 1.74.05z"]].forEach(function(p){var e=d.createElementNS(N,"path");e.setAttribute("fill",p[0]);e.setAttribute("d",p[1]);g.appendChild(e);});var c=d.createElement("div");c.style.cssText="display:flex;flex-direction:column;min-width:0;flex:1 1 auto";var t=d.createElement("span");t.textContent="CryptoWeeklies app";t.style.cssText="font-size:13px;line-height:1.3;font-weight:700;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";var s=d.createElement("span");s.textContent="Free \u00b7 No ads \u00b7 Alerts on 170+ assets";s.style.cssText="font-size:11px;line-height:1.3;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";c.appendChild(t);c.appendChild(s);var a=d.createElement("a");a.setAttribute("href","https://play.google.com/store/apps/details?id=com.cryptoweeklies.app");a.setAttribute("target","_blank");a.setAttribute("rel","noopener");a.setAttribute("aria-label","Get CryptoWeeklies for Android on Google Play");a.textContent="Google Play";a.style.cssText="flex:0 0 auto;background:#3DDC84;border-radius:99px;padding:7px 18px;color:#03050a;font-size:13px;line-height:1.3;font-weight:800;text-decoration:none";var x=d.createElement("button");x.setAttribute("type","button");x.setAttribute("aria-label","Dismiss the app banner");x.textContent="\u2715";x.style.cssText="flex:0 0 auto;background:none;border:0;margin:0;padding:6px;color:#94a3b8;font-size:16px;line-height:1;cursor:pointer";var pad=b.style.paddingBottom;x.addEventListener("click",function(){if(bar.parentNode)bar.parentNode.removeChild(bar);b.style.paddingBottom=pad;try{localStorage.setItem("cwAppBannerDismissed","1");}catch(e){}});bar.appendChild(g);bar.appendChild(c);bar.appendChild(a);bar.appendChild(x);b.appendChild(bar);b.style.paddingBottom=((parseFloat(getComputedStyle(b).paddingBottom)||0)+bar.offsetHeight)+"px";};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show);else show();}catch(e){}})();</script>
+<title>The Sandbox (SAND) Price Forecast and Prediction</title>
+<meta name="description" content="The Sandbox model base target $0.018, with a 68% range of $0.0069 to $0.046. Free, updated daily. No opinions, no hopium." />
+<link rel="canonical" href="https://cryptoweeklies.com/SAND_Price_Forecast_And_Analysis" />
+<meta name="robots" content="index,follow,max-image-preview:large" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="The Sandbox (SAND) Price Forecast and Prediction" />
+<meta property="og:description" content="The Sandbox model base target $0.018, with a 68% range of $0.0069 to $0.046. Free, updated daily. No opinions, no hopium." />
+<meta property="og:url" content="https://cryptoweeklies.com/SAND_Price_Forecast_And_Analysis" />
+<meta property="og:image" content="https://cryptoweeklies.com/share/SAND.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="The Sandbox (SAND) Gravity Risk score and Risk Level today, from CryptoWeeklies" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://cryptoweeklies.com/share/SAND.png" />
+<meta name="twitter:image:alt" content="The Sandbox (SAND) Gravity Risk score and Risk Level today, from CryptoWeeklies" />
+<meta name="twitter:title" content="The Sandbox (SAND) Price Forecast and Prediction" />
+<meta name="twitter:description" content="The Sandbox model base target $0.018, with a 68% range of $0.0069 to $0.046. Free, updated daily. No opinions, no hopium." />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"CryptoWeeklies","item":"https://cryptoweeklies.com/"},{"@type":"ListItem","position":2,"name":"Reports","item":"https://cryptoweeklies.com/reports/"},{"@type":"ListItem","position":3,"name":"The Sandbox","item":"https://cryptoweeklies.com/reports/SAND"},{"@type":"ListItem","position":4,"name":"Price Forecast","item":"https://cryptoweeklies.com/SAND_Price_Forecast_And_Analysis"}]}</script>
+<!-- /cw:seo-head -->
+</head>
+        <body><!-- cw:seo-h1 -->
+<style>
+.cw-seo-h1{max-width:1400px;margin:0 auto 12px;padding:16px 24px;background:#0b0e14;
+border-bottom:1px solid #1e293b;border-radius:12px;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+.cw-seo-h1 nav{font-size:13px;color:#94a3b8;margin:0 0 6px;}
+.cw-seo-h1 a{color:#38bdf8;text-decoration:none;}
+.cw-seo-h1 a:hover{text-decoration:underline;}
+.cw-seo-h1 h1{font-size:22px;line-height:1.25;color:#e2e8f0;margin:0;font-weight:700;}
+.cw-research-brief{margin-top:14px;padding-top:12px;border-top:1px solid #243244;font-size:14px;line-height:1.65;color:#cbd5e1}
+.cw-research-brief p{margin:6px 0}.cw-research-brief .cw-research-byline,.cw-research-brief .cw-research-date{font-size:12px;color:#94a3b8}
+.cw-research-brief .cw-research-answer{font-size:16px;color:#f1f5f9;max-width:90ch}
+.cw-research-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}
+.cw-research-brief details{margin-top:10px}.cw-research-brief summary{cursor:pointer;color:#94a3b8}
+.cw-research-brief cite{font-style:normal;overflow-wrap:anywhere}
+</style>
+<header class="cw-seo-h1">
+<nav aria-label="Breadcrumb"><a href="https://cryptoweeklies.com/">CryptoWeeklies</a> / <a href="https://cryptoweeklies.com/reports/">Reports</a> / <a href="https://cryptoweeklies.com/reports/SAND">The Sandbox</a></nav>
+<section class="cw-research-brief" aria-label="Published model reading"><p class="cw-research-byline">Research by <a href="about">CryptoWeeklies</a> · Automated quantitative research</p><p class="cw-research-answer">The Sandbox model base target $0.018, with a 68% range of $0.0069 to $0.046.</p><p>The published base path and uncertainty ranges are conditional model outputs. They describe a scenario distribution, not a promise that a target or range will be reached.</p><p class="cw-research-date">Published update: <time datetime="2026-12-19T08:57:00Z">2026-12-19 08:57:00 UTC</time>.</p><nav class="cw-research-links" aria-label="Explore this research"><a href="reports/SAND">Full SAND research</a><a href="price-forecast-explained">How this model works</a><a href="methodology">Methods and limitations</a><a href="receipts/SAND">SAND DCA track record (separate model)</a></nav><details><summary>Cite this reading</summary><p><cite>CryptoWeeklies. The Sandbox — Price Forecast. Published update 2026-12-19 08:57:00 UTC. <a href="https://cryptoweeklies.com/SAND_Price_Forecast_And_Analysis">https://cryptoweeklies.com/SAND_Price_Forecast_And_Analysis</a>.</cite></p><p><a href="cite/">Reuse and citation guidance</a></p></details></section></header>
+<script>
+(function () {
+  try {
+    if (window.self !== window.top) {
+      var head = document.currentScript && document.currentScript.previousElementSibling;
+      if (head) { head.style.display = 'none'; }
+    }
+  } catch (err) { /* cross-origin parent: leave the heading visible */ }
+})();
+</script>
+<!-- /cw:seo-h1 -->
+
+            <div class="container">
+                <h1 style="color: #ffffff; margin-top: 0; margin-bottom: 5px; font-size: 1.5rem; font-family: sans-serif;">SAND/USD Asset Valuation</h1>
+                <p style="color: #64748b; font-size: 0.85rem; margin-top: 0; margin-bottom: 20px; font-weight: bold;">LAST UPDATE: 2026-12-19 08:57 UTC | 23-WEEK HORIZON</p>
+
+                <div class="forecast-grid">
+                    <div class="metric-card" style="border-left: 5px solid lime;">
+                        <p class="metric-title">68% Bear Target</p>
+                        <p class="metric-value">$0.006876</p>
+                    </div>
+                    <div class="metric-card" style="border-left: 5px solid pink;">
+                        <p class="metric-title">23-Week Base Target</p>
+                        <p class="metric-value">$0.01791</p>
+                    </div>
+                    <div class="metric-card" style="border-left: 5px solid yellow;">
+                        <p class="metric-title">68% Bull Target</p>
+                        <p class="metric-value">$0.04626</p>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div style="height:650px; width:100%;">                        <script>window.PlotlyConfig = {MathJaxConfig: 'local'};</script>
+        <script charset="utf-8" src="https://cdn.plot.ly/plotly-3.7.0.min.js" integrity="sha256-jvTGqxNp8AGWEcvNLVuKr+8j5dGe9Yw51LQkmDH+IYA=" crossorigin="anonymous"></script>                <div id="forecast-chart" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("forecast-chart")) {                    Plotly.newPlot(                        "forecast-chart",                        [{"hoverinfo":"skip","legendgroup":"poly-2sigma","line":{"width":0},"mode":"lines","showlegend":false,"x":["2020-08-16T00:00:00.000000000","2020-08-23T00:00:00.000000000","2020-08-30T00:00:00.000000000","2020-09-06T00:00:00.000000000","2020-09-13T00:00:00.000000000","2020-09-20T00:00:00.000000000","2020-09-27T00:00:00.000000000","2020-10-04T00:00:00.000000000","2020-10-11T00:00:00.000000000","2020-10-18T00:00:00.000000000","2020-10-25T00:00:00.000000000","2020-11-01T00:00:00.000000000","2020-11-08T00:00:00.000000000","2020-11-15T00:00:00.000000000","2020-11-22T00:00:00.000000000","2020-11-29T00:00:00.000000000","2020-12-06T00:00:00.000000000","2020-12-13T00:00:00.000000000","2020-12-20T00:00:00.000000000","2020-12-27T00:00:00.000000000","2021-01-03T00:00:00.000000000","2021-01-10T00:00:00.000000000","2021-01-17T00:00:00.000000000","2021-01-24T00:00:00.000000000","2021-01-31T00:00:00.000000000","2021-02-07T00:00:00.000000000","2021-02-14T00:00:00.000000000","2021-02-21T00:00:00.000000000","2021-02-28T00:00:00.000000000","2021-03-07T00:00:00.000000000","2021-03-14T00:00:00.000000000","2021-03-21T00:00:00.000000000","2021-03-28T00:00:00.000000000","2021-04-04T00:00:00.000000000","2021-04-11T00:00:00.000000000","2021-04-18T00:00:00.000000000","2021-04-25T00:00:00.000000000","2021-05-02T00:00:00.000000000","2021-05-09T00:00:00.000000000","2021-05-16T00:00:00.000000000","2021-05-23T00:00:00.000000000","2021-05-30T00:00:00.000000000","2021-06-06T00:00:00.000000000","2021-06-13T00:00:00.000000000","2021-06-20T00:00:00.000000000","2021-06-27T00:00:00.000000000","2021-07-04T00:00:00.000000000","2021-07-11T00:00:00.000000000","2021-07-18T00:00:00.000000000","2021-07-25T00:00:00.000000000","2021-08-01T00:00:00.000000000","2021-08-08T00:00:00.000000000","2021-08-15T00:00:00.000000000","2021-08-22T00:00:00.000000000","2021-08-29T00:00:00.000000000","2021-09-05T00:00:00.000000000","2021-09-12T00:00:00.000000000","2021-09-19T00:00:00.000000000","2021-09-26T00:00:00.000000000","2021-10-03T00:00:00.000000000","2021-10-10T00:00:00.000000000","2021-10-17T00:00:00.000000000","2021-10-24T00:00:00.000000000","2021-10-31T00:00:00.000000000","2021-11-07T00:00:00.000000000","2021-11-14T00:00:00.000000000","2021-11-21T00:00:00.000000000","2021-11-28T00:00:00.000000000","2021-12-05T00:00:00.000000000","2021-12-12T00:00:00.000000000","2021-12-19T00:00:00.000000000","2021-12-26T00:00:00.000000000","2022-01-02T00:00:00.000000000","2022-01-09T00:00:00.000000000","2022-01-16T00:00:00.000000000","2022-01-23T00:00:00.000000000","2022-01-30T00:00:00.000000000","2022-02-06T00:00:00.000000000","2022-02-13T00:00:00.000000000","2022-02-20T00:00:00.000000000","2022-02-27T00:00:00.000000000","2022-03-06T00:00:00.000000000","2022-03-13T00:00:00.000000000","2022-03-20T00:00:00.000000000","2022-03-27T00:00:00.000000000","2022-04-03T00:00:00.000000000","2022-04-10T00:00:00.000000000","2022-04-17T00:00:00.000000000","2022-04-24T00:00:00.000000000","2022-05-01T00:00:00.000000000","2022-05-08T00:00:00.000000000","2022-05-15T00:00:00.000000000","2022-05-22T00:00:00.000000000","2022-05-29T00:00:00.000000000","2022-06-05T00:00:00.000000000","2022-06-12T00:00:00.000000000","2022-06-19T00:00:00.000000000","2022-06-26T00:00:00.000000000","2022-07-03T00:00:00.000000000","2022-07-10T00:00:00.000000000","2022-07-17T00:00:00.000000000","2022-07-24T00:00:00.000000000","2022-07-31T00:00:00.000000000","2022-08-07T00:00:00.000000000","2022-08-14T00:00:00.000000000","2022-08-21T00:00:00.000000000","2022-08-28T00:00:00.000000000","2022-09-04T00:00:00.000000000","2022-09-11T00:00:00.000000000","2022-09-18T00:00:00.000000000","2022-09-25T00:00:00.000000000","2022-10-02T00:00:00.000000000","2022-10-09T00:00:00.000000000","2022-10-16T00:00:00.000000000","2022-10-23T00:00:00.000000000","2022-10-30T00:00:00.000000000","2022-11-06T00:00:00.000000000","2022-11-13T00:00:00.000000000","2022-11-20T00:00:00.000000000","2022-11-27T00:00:00.000000000","2022-12-04T00:00:00.000000000","2022-12-11T00:00:00.000000000","2022-12-18T00:00:00.000000000","2022-12-25T00:00:00.000000000","2023-01-01T00:00:00.000000000","2023-01-08T00:00:00.000000000","2023-01-15T00:00:00.000000000","2023-01-22T00:00:00.000000000","2023-01-29T00:00:00.000000000","2023-02-05T00:00:00.000000000","2023-02-12T00:00:00.000000000","2023-02-19T00:00:00.000000000","2023-02-26T00:00:00.000000000","2023-03-05T00:00:00.000000000","2023-03-12T00:00:00.000000000","2023-03-19T00:00:00.000000000","2023-03-26T00:00:00.000000000","2023-04-02T00:00:00.000000000","2023-04-09T00:00:00.000000000","2023-04-16T00:00:00.000000000","2023-04-23T00:00:00.000000000","2023-04-30T00:00:00.000000000","2023-05-07T00:00:00.000000000","2023-05-14T00:00:00.000000000","2023-05-21T00:00:00.000000000","2023-05-28T00:00:00.000000000","2023-06-04T00:00:00.000000000","2023-06-11T00:00:00.000000000","2023-06-18T00:00:00.000000000","2023-06-25T00:00:00.000000000","2023-07-02T00:00:00.000000000","2023-07-09T00:00:00.000000000","2023-07-16T00:00:00.000000000","2023-07-23T00:00:00.000000000","2023-07-30T00:00:00.000000000","2023-08-06T00:00:00.000000000","2023-08-13T00:00:00.000000000","2023-08-20T00:00:00.000000000","2023-08-27T00:00:00.000000000","2023-09-03T00:00:00.000000000","2023-09-10T00:00:00.000000000","2023-09-17T00:00:00.000000000","2023-09-24T00:00:00.000000000","2023-10-01T00:00:00.000000000","2023-10-08T00:00:00.000000000","2023-10-15T00:00:00.000000000","2023-10-22T00:00:00.000000000","2023-10-29T00:00:00.000000000","2023-11-05T00:00:00.000000000","2023-11-12T00:00:00.000000000","2023-11-19T00:00:00.000000000","2023-11-26T00:00:00.000000000","2023-12-03T00:00:00.000000000","2023-12-10T00:00:00.000000000","2023-12-17T00:00:00.000000000","2023-12-24T00:00:00.000000000","2023-12-31T00:00:00.000000000","2024-01-07T00:00:00.000000000","2024-01-14T00:00:00.000000000","2024-01-21T00:00:00.000000000","2024-01-28T00:00:00.000000000","2024-02-04T00:00:00.000000000","2024-02-11T00:00:00.000000000","2024-02-18T00:00:00.000000000","2024-02-25T00:00:00.000000000","2024-03-03T00:00:00.000000000","2024-03-10T00:00:00.000000000","2024-03-17T00:00:00.000000000","2024-03-24T00:00:00.000000000","2024-03-31T00:00:00.000000000","2024-04-07T00:00:00.000000000","2024-04-14T00:00:00.000000000","2024-04-21T00:00:00.000000000","2024-04-28T00:00:00.000000000","2024-05-05T00:00:00.000000000","2024-05-12T00:00:00.000000000","2024-05-19T00:00:00.000000000","2024-05-26T00:00:00.000000000","2024-06-02T00:00:00.000000000","2024-06-09T00:00:00.000000000","2024-06-16T00:00:00.000000000","2024-06-23T00:00:00.000000000","2024-06-30T00:00:00.000000000","2024-07-07T00:00:00.000000000","2024-07-14T00:00:00.000000000","2024-07-21T00:00:00.000000000","2024-07-28T00:00:00.000000000","2024-08-04T00:00:00.000000000","2024-08-11T00:00:00.000000000","2024-08-18T00:00:00.000000000","2024-08-25T00:00:00.000000000","2024-09-01T00:00:00.000000000","2024-09-08T00:00:00.000000000","2024-09-15T00:00:00.000000000","2024-09-22T00:00:00.000000000","2024-09-29T00:00:00.000000000","2024-10-06T00:00:00.000000000","2024-10-13T00:00:00.000000000","2024-10-20T00:00:00.000000000","2024-10-27T00:00:00.000000000","2024-11-03T00:00:00.000000000","2024-11-10T00:00:00.000000000","2024-11-17T00:00:00.000000000","2024-11-24T00:00:00.000000000","2024-12-01T00:00:00.000000000","2024-12-08T00:00:00.000000000","2024-12-15T00:00:00.000000000","2024-12-22T00:00:00.000000000","2024-12-29T00:00:00.000000000","2025-01-05T00:00:00.000000000","2025-01-12T00:00:00.000000000","2025-01-19T00:00:00.000000000","2025-01-26T00:00:00.000000000","2025-02-02T00:00:00.000000000","2025-02-09T00:00:00.000000000","2025-02-16T00:00:00.000000000","2025-02-23T00:00:00.000000000","2025-03-02T00:00:00.000000000","2025-03-09T00:00:00.000000000","2025-03-16T00:00:00.000000000","2025-03-23T00:00:00.000000000","2025-03-30T00:00:00.000000000","2025-04-06T00:00:00.000000000","2025-04-13T00:00:00.000000000","2025-04-20T00:00:00.000000000","2025-04-27T00:00:00.000000000","2025-05-04T00:00:00.000000000","2025-05-11T00:00:00.000000000","2025-05-18T00:00:00.000000000","2025-05-25T00:00:00.000000000","2025-06-01T00:00:00.000000000","2025-06-08T00:00:00.000000000","2025-06-15T00:00:00.000000000","2025-06-22T00:00:00.000000000","2025-06-29T00:00:00.000000000","2025-07-06T00:00:00.000000000","2025-07-13T00:00:00.000000000","2025-07-20T00:00:00.000000000","2025-07-27T00:00:00.000000000","2025-08-03T00:00:00.000000000","2025-08-10T00:00:00.000000000","2025-08-17T00:00:00.000000000","2025-08-24T00:00:00.000000000","2025-08-31T00:00:00.000000000","2025-09-07T00:00:00.000000000","2025-09-14T00:00:00.000000000","2025-09-21T00:00:00.000000000","2025-09-28T00:00:00.000000000","2025-10-05T00:00:00.000000000","2025-10-12T00:00:00.000000000","2025-10-19T00:00:00.000000000","2025-10-26T00:00:00.000000000","2025-11-02T00:00:00.000000000","2025-11-09T00:00:00.000000000","2025-11-16T00:00:00.000000000","2025-11-23T00:00:00.000000000","2025-11-30T00:00:00.000000000","2025-12-07T00:00:00.000000000","2025-12-14T00:00:00.000000000","2025-12-21T00:00:00.000000000","2025-12-28T00:00:00.000000000","2026-01-04T00:00:00.000000000","2026-01-11T00:00:00.000000000","2026-01-18T00:00:00.000000000","2026-01-25T00:00:00.000000000","2026-02-01T00:00:00.000000000","2026-02-08T00:00:00.000000000","2026-02-15T00:00:00.000000000","2026-02-22T00:00:00.000000000","2026-03-01T00:00:00.000000000","2026-03-08T00:00:00.000000000","2026-03-15T00:00:00.000000000","2026-03-22T00:00:00.000000000","2026-03-29T00:00:00.000000000","2026-04-05T00:00:00.000000000","2026-04-12T00:00:00.000000000","2026-04-19T00:00:00.000000000","2026-04-26T00:00:00.000000000","2026-05-03T00:00:00.000000000","2026-05-10T00:00:00.000000000","2026-05-17T00:00:00.000000000","2026-05-24T00:00:00.000000000","2026-05-31T00:00:00.000000000","2026-06-07T00:00:00.000000000","2026-06-14T00:00:00.000000000","2026-06-21T00:00:00.000000000","2026-06-28T00:00:00.000000000","2026-07-05T00:00:00.000000000","2026-07-12T00:00:00.000000000","2026-07-19T00:00:00.000000000","2026-07-26T00:00:00.000000000","2026-08-02T00:00:00.000000000","2026-08-09T00:00:00.000000000","2026-08-16T00:00:00.000000000","2026-08-23T00:00:00.000000000","2026-08-30T00:00:00.000000000","2026-09-06T00:00:00.000000000","2026-09-13T00:00:00.000000000","2026-09-20T00:00:00.000000000","2026-09-27T00:00:00.000000000","2026-10-04T00:00:00.000000000","2026-10-11T00:00:00.000000000","2026-10-18T00:00:00.000000000","2026-10-25T00:00:00.000000000","2026-11-01T00:00:00.000000000","2026-11-08T00:00:00.000000000","2026-11-15T00:00:00.000000000","2026-11-22T00:00:00.000000000","2026-11-29T00:00:00.000000000","2026-12-06T00:00:00.000000000","2026-12-13T00:00:00.000000000","2026-12-20T00:00:00.000000000","2026-12-27T00:00:00.000000000","2027-01-03T00:00:00.000000000","2027-01-10T00:00:00.000000000","2027-01-17T00:00:00.000000000","2027-01-24T00:00:00.000000000","2027-01-31T00:00:00.000000000","2027-02-07T00:00:00.000000000","2027-02-14T00:00:00.000000000","2027-02-21T00:00:00.000000000","2027-02-28T00:00:00.000000000","2027-03-07T00:00:00.000000000","2027-03-14T00:00:00.000000000","2027-03-21T00:00:00.000000000","2027-03-28T00:00:00.000000000","2027-04-04T00:00:00.000000000","2027-04-11T00:00:00.000000000","2027-04-18T00:00:00.000000000","2027-04-25T00:00:00.000000000","2027-05-02T00:00:00.000000000","2027-05-09T00:00:00.000000000","2027-05-16T00:00:00.000000000","2027-05-23T00:00:00.000000000","2027-05-30T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"bFcJkjdq4z+lZgKk4fPjP5sDF7FSgOQ\u002fjre6448P5T9UbJscnqHlP9VSnu+BNuY\u002fkHnboD\u002fO5j9S95gh22jnP3GURg1YBug\u002fRuN6prmm6D8OvvLTAkrpP3ImlB028Ok\u002fFoh1qVWZ6j+nZOo4Y0XrP+J0liVg9Os\u002feE6IXk2m7D\u002fmolxlK1vtPygva0v6Eu4\u002f+Hf+rrnN7j8KcZe4aIvvP2gYHwwDJvA\u002fTGpwAciH8D9a3eAXAuvwPwod++qvT\u002fE\u002f4H\u002f71M+18T+inaHtXx3yP7zhCwlehvI\u002fQ66dtsfw8j\u002fZo\u002fA\u002fmlzzP\u002fOh0afSyfM\u002fKBJKqW049D8nELa2Z6j0P27+5\u002fi8GfU\u002fcRZaTmmM9T+xgG5KaAD2P2N\u002fvjS1dfY\u002fjjN5CEvs9j8qgtJzJGT3P4Sbgtc73fc\u002fBaRWRotX+D8k+tKEDNP4PziR5wi5T\u002fk\u002fGtW2+YnN+T8Bhm8veEz6P5H3OTN8zPo\u002fRhk5P45N+z8JqZ8+ps\u002f7P\u002fPr2c27Uvw\u002f3ULMOsbW\u002fD9u6yaFvFv9P303z16V4f0\u002f3X5eLEdo\u002fj\u002fLCLcFyO\u002f+P7gjr7YNeP8\u002ffE3p34YAAECEWZ2rXkUAQMVmvrSIigBARudXTf\u002fPAECwKsSjvBUBQHLpRcO6WwFA3T+tlPOhAUAbFgjfYOgBQBXuXUj8LgJA2At3Vr91AkA66a5vo7wCQMDg0duhAwNA9fcFxbNKA0C2rL440pEDQLmkuyj22ANAahoSbBggBEBr3UDAMWcEQD65Tso6rgRAtQ\u002fzFyz1BEDjcMgg\u002fjsFQKf1iEepggVA5h1U2yXJBUAf7\u002f0YbA8GQAUMZyx0VQZAdnndMTabBkBdwYU3quAGQMYfzD7IJQdA3GLdPYhqB0CJIich4q4HQLjw3szN8gdAuh+QHkM2CEDduK\u002fuOXkIQM85NhKquwhAM6w+XIv9CEDXp6qf1T4JQMLMyrCAfwlA8T8LZ4S\u002fCUCNsqOe2P4JQEB5Sjp1PQpAlTbqJFJ7CkDbmVlTZ7gKQFexFMas9ApAVU33ihowC0C87\u002fe+qGoLQK\u002fC4o9PpAtAiA8UPgfdC0BBrjEeyBQMQBHl4pqKSwxA8C6GNkeBDEDkX+SM9rUMQHCd4FSR6QxAzKEkYhAcDUCxwMimbE0NQGIl9zSffQ1A4MGJQKGsDUCjaKIgbNoNQA6LPFH5Bg5AZxi4dEIyDkDA+lxVQVwOQPSw1ubvhA5AKoenR0isDkAV8ZLCRNIOQGiM\u002fs\u002ff9g5A01NJFxQaD0Bwjhhw3DsPQAAKmuMzXA9ASTK7rRV7D0CtmlQ+fZgPQGaTSTpmtA9AAWebfMzOD0At4W8XrOcPQALEClUB\u002fw9AeOpcXGQKEEC9l9l\u002ffxQQQP\u002fH8pDQHRBA9SZdKVYmEEDHYOQADy4QQDtrve35NBBAbEjR5BU7EECVKAD6YUAQQHvTXGDdRBBAeURgaodIEED3ZhWKX0sQQNvjPFFlTRBAZfNocZhOEECIKRG8+E4QQNM1niKGThBAxZJttkBNEEAbI82oKEsQQOC+7ko+SBBAdLTTDYJEEEDcRDCC9D8QQGwlR1iWOhBAtRO9X2g0EEBGi2SHay0QQOCvAd2gJRBADYEGjQkdEEAsb0fiphMQQEdsqEV6CRBAyiuFewr9D0DyLgXdkuUPQCjPfzGRzA9A\u002fAiaMwmyD0DxrQHW\u002fpUPQHPJckJ2eA9Azfuv2HNZD0BoJm4t\u002fDgPQA3JMwkUFw9AQnMsZ8DzDkBMsfBzBs8OQFHfQozrqA5AllHBO3WBDkB\u002fQo47qVgOQO377XCNLg5A6bLb6ycDDkDoj5XlftYNQIdgIL+YqA1AZXHD\u002f3t5DUAsEX1TL0kNQJ4\u002fcIm5Fw1A6gxMkiHlDEAKL61+brEMQEpUen2nfAxAsbo72tNGDEDllG77+g8MQOHF1GAk2AtAqHzBoVefC0CfOWNrnGULQO7GC3\u002f6KgtAo6x2sHnvCkBrqQ7kIbMKQCm3Mg37dQpASyJ7LA04CkA2Of9NYPkJQPIXnIf8uQlAdBI99+l5CUBbPibBMDkJQOaaQQ7Z9whAglNvCuu1CECDl9nibnMIQMV+TMRsMAhAN3CS2ezsB0DhfNVJ96gHQJAeBjeUZAdAwMZHvMsfB0B+pmPspdoGQFgVQtAqlQZAFPlqZWJPBkBgjY2cVAkGQOnlD1gJwwVAO4Kmaoh8BUB9RvSV2TUFQF0oM4kE7wRAX9vl3xCoBEBTw5IgBmEEQINwiLvrGQRAQuOrCcnSA0BR0lBLpYsDQFspHKeHRANAuvHwKHf9AkDC0ufAerYCQLBSUUKZbwJA1fzCYtkoAkB+jS+5QeIBQE4\u002fCr3YmwFA+lF1xaRVAUCa3XsIrA8BQMYBV5r0yQBAMnu+bISEAEDmpkROYT8AQDfqe9Mh9f8\u002fq5VnizFs\u002fz\u002fmmMWH\u002fOP+P0UQiUGNXP4\u002fLeVI5u3V\u002fT95S4BXKFD9P4OY5SlGy\u002fw\u002fOUTXpFBH\u002fD++3N7BUMT7P8+uSSxPQvs\u002fV97WQFTB+j+ypHoNaEH6P51jNlGSwvk\u002fVTYFfNpE+T8PpdyuR8j4P84YwbvgTPg\u002fX6ntJazS9z9D2g4isFn3P0HWj5by4fY\u002f17X5G3lr9j8KWGT9SPb1P7xR+DhngvU\u002fVHSBgNgP9T+BaBE6oZ70PyzYsYDFLvQ\u002fv54lJUnA8z9ldbiuL1PzP1qOHFx85\u002fI\u002fh5BVJDJ98j9CY7C3UxTyP0E4x4DjrPE\u002fXEGRpeNG8T8Vfn0IVuLwPyQNmEk8f\u002fA\u002fFG25x5cd8D8XL35D03rvPzrFmW9lve4\u002f3SctWecC7j91JGLNWUvtPzBE1SO9luw\u002fOjlTQRHl6z+rHaKaVTbrP4pmVTeJiuo\u002f6m6rtKrh6T8uhHNIuDvpPyZf+8OvmOg\u002fx\u002foCl4745z+LvbXSUVvnPyrvpyz2wOY\u002fxnnXAXgp5j8j+65Z05TlP9gvCukDA+U\u002fZ8g6FQV05D9zvgz30efjP69GyV1lXuM\u002fEoI30rnX4j9fGJqZyVPiPwrsqLiO0uE\u002fcx+G9gJU4T9kqa3fH9jgPzW\u002f3sjeXuA\u002fCcL8o3HQ3z\u002f9ueTRTejePzNK6JhDBd4\u002f0rW1HUQn3T9y+LcxQE7cP+VFhFgoets\u002f7aMyzeyq2j9+oaCHfeDZP6I8nUHKGtk\u002fbBj9e8JZ2D85MpaDVZ3XPxBVInZy5dY\u002fxpcHRwgy1j9PQQbEBYPVPy99y5lZ2NQ\u002fo1doWPIx1D\u002f3hqx3vo\u002fTPyGVZFus8dI\u002fhwp7V6pX0j\u002foRvyzpsHRP13D\u002fLCPL9E\u002f8oNhilOh0D+7i4p74BbQP0dmvoVJIM8\u002ffJN4Sh0azj\u002fq9IfiGBvNP+\u002fiHgUZI8w\u002fFKCEifoxyz\u002fkBABtmkfKPxUvhtjVY8k\u002fxoMtJoqGyD8raGXmlK\u002fHPyck8+TT3sY\u002fUHO0LSUUxj+sWCgRZ0\u002fFP6nYvih4kMQ\u002feUnwWjfXwz9z+hzfgyPDP\u002fb7NUE9dcI\u002fEOEvZUPMwT\u002flW0CKdijBP9Wi5023icA\u002fNSmNXc3fvz9wNoUezLW+P9Kp8G8ulb0\u002f7ib8s7h9vD9Wju4hMG+7P7nk88laabo\u002f7o2OmP9ruT8JKrFZ5na4P6tpg7vXibc\u002fezbUUJ2ktj\u002fRkjuTAce1PyWY7uTP8LQ\u002fW\u002f9HktQhtD+xoAfT3FmzPwRbS8u2mLI\u002fndFDjDHesT9ZcKcUHSqxP5Ij5lBKfLA\u002fmF5ANhaprz9CHMV1ZGWuPz13VskmLa0\u002fypNvcgYArD+EN0GJrt2qP2UuhvrLxak\u002fjjj6hA24qD94C3i2I7SnP1TfwujAuaY\u002fmPD\u002fPZnIpT8="},"type":"scatter"},{"fill":"tonexty","fillcolor":"rgba(59,130,246,0.12)","hovertemplate":"Date: %{x|%b %d, %Y}\u003cbr\u003eLower 2\u03c3: $%{y:,.6f}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"poly-2sigma","line":{"width":0},"mode":"lines","name":"Poly Channel (\u00b12\u03c3)","x":["2020-08-16T00:00:00.000000000","2020-08-23T00:00:00.000000000","2020-08-30T00:00:00.000000000","2020-09-06T00:00:00.000000000","2020-09-13T00:00:00.000000000","2020-09-20T00:00:00.000000000","2020-09-27T00:00:00.000000000","2020-10-04T00:00:00.000000000","2020-10-11T00:00:00.000000000","2020-10-18T00:00:00.000000000","2020-10-25T00:00:00.000000000","2020-11-01T00:00:00.000000000","2020-11-08T00:00:00.000000000","2020-11-15T00:00:00.000000000","2020-11-22T00:00:00.000000000","2020-11-29T00:00:00.000000000","2020-12-06T00:00:00.000000000","2020-12-13T00:00:00.000000000","2020-12-20T00:00:00.000000000","2020-12-27T00:00:00.000000000","2021-01-03T00:00:00.000000000","2021-01-10T00:00:00.000000000","2021-01-17T00:00:00.000000000","2021-01-24T00:00:00.000000000","2021-01-31T00:00:00.000000000","2021-02-07T00:00:00.000000000","2021-02-14T00:00:00.000000000","2021-02-21T00:00:00.000000000","2021-02-28T00:00:00.000000000","2021-03-07T00:00:00.000000000","2021-03-14T00:00:00.000000000","2021-03-21T00:00:00.000000000","2021-03-28T00:00:00.000000000","2021-04-04T00:00:00.000000000","2021-04-11T00:00:00.000000000","2021-04-18T00:00:00.000000000","2021-04-25T00:00:00.000000000","2021-05-02T00:00:00.000000000","2021-05-09T00:00:00.000000000","2021-05-16T00:00:00.000000000","2021-05-23T00:00:00.000000000","2021-05-30T00:00:00.000000000","2021-06-06T00:00:00.000000000","2021-06-13T00:00:00.000000000","2021-06-20T00:00:00.000000000","2021-06-27T00:00:00.000000000","2021-07-04T00:00:00.000000000","2021-07-11T00:00:00.000000000","2021-07-18T00:00:00.000000000","2021-07-25T00:00:00.000000000","2021-08-01T00:00:00.000000000","2021-08-08T00:00:00.000000000","2021-08-15T00:00:00.000000000","2021-08-22T00:00:00.000000000","2021-08-29T00:00:00.000000000","2021-09-05T00:00:00.000000000","2021-09-12T00:00:00.000000000","2021-09-19T00:00:00.000000000","2021-09-26T00:00:00.000000000","2021-10-03T00:00:00.000000000","2021-10-10T00:00:00.000000000","2021-10-17T00:00:00.000000000","2021-10-24T00:00:00.000000000","2021-10-31T00:00:00.000000000","2021-11-07T00:00:00.000000000","2021-11-14T00:00:00.000000000","2021-11-21T00:00:00.000000000","2021-11-28T00:00:00.000000000","2021-12-05T00:00:00.000000000","2021-12-12T00:00:00.000000000","2021-12-19T00:00:00.000000000","2021-12-26T00:00:00.000000000","2022-01-02T00:00:00.000000000","2022-01-09T00:00:00.000000000","2022-01-16T00:00:00.000000000","2022-01-23T00:00:00.000000000","2022-01-30T00:00:00.000000000","2022-02-06T00:00:00.000000000","2022-02-13T00:00:00.000000000","2022-02-20T00:00:00.000000000","2022-02-27T00:00:00.000000000","2022-03-06T00:00:00.000000000","2022-03-13T00:00:00.000000000","2022-03-20T00:00:00.000000000","2022-03-27T00:00:00.000000000","2022-04-03T00:00:00.000000000","2022-04-10T00:00:00.000000000","2022-04-17T00:00:00.000000000","2022-04-24T00:00:00.000000000","2022-05-01T00:00:00.000000000","2022-05-08T00:00:00.000000000","2022-05-15T00:00:00.000000000","2022-05-22T00:00:00.000000000","2022-05-29T00:00:00.000000000","2022-06-05T00:00:00.000000000","2022-06-12T00:00:00.000000000","2022-06-19T00:00:00.000000000","2022-06-26T00:00:00.000000000","2022-07-03T00:00:00.000000000","2022-07-10T00:00:00.000000000","2022-07-17T00:00:00.000000000","2022-07-24T00:00:00.000000000","2022-07-31T00:00:00.000000000","2022-08-07T00:00:00.000000000","2022-08-14T00:00:00.000000000","2022-08-21T00:00:00.000000000","2022-08-28T00:00:00.000000000","2022-09-04T00:00:00.000000000","2022-09-11T00:00:00.000000000","2022-09-18T00:00:00.000000000","2022-09-25T00:00:00.000000000","2022-10-02T00:00:00.000000000","2022-10-09T00:00:00.000000000","2022-10-16T00:00:00.000000000","2022-10-23T00:00:00.000000000","2022-10-30T00:00:00.000000000","2022-11-06T00:00:00.000000000","2022-11-13T00:00:00.000000000","2022-11-20T00:00:00.000000000","2022-11-27T00:00:00.000000000","2022-12-04T00:00:00.000000000","2022-12-11T00:00:00.000000000","2022-12-18T00:00:00.000000000","2022-12-25T00:00:00.000000000","2023-01-01T00:00:00.000000000","2023-01-08T00:00:00.000000000","2023-01-15T00:00:00.000000000","2023-01-22T00:00:00.000000000","2023-01-29T00:00:00.000000000","2023-02-05T00:00:00.000000000","2023-02-12T00:00:00.000000000","2023-02-19T00:00:00.000000000","2023-02-26T00:00:00.000000000","2023-03-05T00:00:00.000000000","2023-03-12T00:00:00.000000000","2023-03-19T00:00:00.000000000","2023-03-26T00:00:00.000000000","2023-04-02T00:00:00.000000000","2023-04-09T00:00:00.000000000","2023-04-16T00:00:00.000000000","2023-04-23T00:00:00.000000000","2023-04-30T00:00:00.000000000","2023-05-07T00:00:00.000000000","2023-05-14T00:00:00.000000000","2023-05-21T00:00:00.000000000","2023-05-28T00:00:00.000000000","2023-06-04T00:00:00.000000000","2023-06-11T00:00:00.000000000","2023-06-18T00:00:00.000000000","2023-06-25T00:00:00.000000000","2023-07-02T00:00:00.000000000","2023-07-09T00:00:00.000000000","2023-07-16T00:00:00.000000000","2023-07-23T00:00:00.000000000","2023-07-30T00:00:00.000000000","2023-08-06T00:00:00.000000000","2023-08-13T00:00:00.000000000","2023-08-20T00:00:00.000000000","2023-08-27T00:00:00.000000000","2023-09-03T00:00:00.000000000","2023-09-10T00:00:00.000000000","2023-09-17T00:00:00.000000000","2023-09-24T00:00:00.000000000","2023-10-01T00:00:00.000000000","2023-10-08T00:00:00.000000000","2023-10-15T00:00:00.000000000","2023-10-22T00:00:00.000000000","2023-10-29T00:00:00.000000000","2023-11-05T00:00:00.000000000","2023-11-12T00:00:00.000000000","2023-11-19T00:00:00.000000000","2023-11-26T00:00:00.000000000","2023-12-03T00:00:00.000000000","2023-12-10T00:00:00.000000000","2023-12-17T00:00:00.000000000","2023-12-24T00:00:00.000000000","2023-12-31T00:00:00.000000000","2024-01-07T00:00:00.000000000","2024-01-14T00:00:00.000000000","2024-01-21T00:00:00.000000000","2024-01-28T00:00:00.000000000","2024-02-04T00:00:00.000000000","2024-02-11T00:00:00.000000000","2024-02-18T00:00:00.000000000","2024-02-25T00:00:00.000000000","2024-03-03T00:00:00.000000000","2024-03-10T00:00:00.000000000","2024-03-17T00:00:00.000000000","2024-03-24T00:00:00.000000000","2024-03-31T00:00:00.000000000","2024-04-07T00:00:00.000000000","2024-04-14T00:00:00.000000000","2024-04-21T00:00:00.000000000","2024-04-28T00:00:00.000000000","2024-05-05T00:00:00.000000000","2024-05-12T00:00:00.000000000","2024-05-19T00:00:00.000000000","2024-05-26T00:00:00.000000000","2024-06-02T00:00:00.000000000","2024-06-09T00:00:00.000000000","2024-06-16T00:00:00.000000000","2024-06-23T00:00:00.000000000","2024-06-30T00:00:00.000000000","2024-07-07T00:00:00.000000000","2024-07-14T00:00:00.000000000","2024-07-21T00:00:00.000000000","2024-07-28T00:00:00.000000000","2024-08-04T00:00:00.000000000","2024-08-11T00:00:00.000000000","2024-08-18T00:00:00.000000000","2024-08-25T00:00:00.000000000","2024-09-01T00:00:00.000000000","2024-09-08T00:00:00.000000000","2024-09-15T00:00:00.000000000","2024-09-22T00:00:00.000000000","2024-09-29T00:00:00.000000000","2024-10-06T00:00:00.000000000","2024-10-13T00:00:00.000000000","2024-10-20T00:00:00.000000000","2024-10-27T00:00:00.000000000","2024-11-03T00:00:00.000000000","2024-11-10T00:00:00.000000000","2024-11-17T00:00:00.000000000","2024-11-24T00:00:00.000000000","2024-12-01T00:00:00.000000000","2024-12-08T00:00:00.000000000","2024-12-15T00:00:00.000000000","2024-12-22T00:00:00.000000000","2024-12-29T00:00:00.000000000","2025-01-05T00:00:00.000000000","2025-01-12T00:00:00.000000000","2025-01-19T00:00:00.000000000","2025-01-26T00:00:00.000000000","2025-02-02T00:00:00.000000000","2025-02-09T00:00:00.000000000","2025-02-16T00:00:00.000000000","2025-02-23T00:00:00.000000000","2025-03-02T00:00:00.000000000","2025-03-09T00:00:00.000000000","2025-03-16T00:00:00.000000000","2025-03-23T00:00:00.000000000","2025-03-30T00:00:00.000000000","2025-04-06T00:00:00.000000000","2025-04-13T00:00:00.000000000","2025-04-20T00:00:00.000000000","2025-04-27T00:00:00.000000000","2025-05-04T00:00:00.000000000","2025-05-11T00:00:00.000000000","2025-05-18T00:00:00.000000000","2025-05-25T00:00:00.000000000","2025-06-01T00:00:00.000000000","2025-06-08T00:00:00.000000000","2025-06-15T00:00:00.000000000","2025-06-22T00:00:00.000000000","2025-06-29T00:00:00.000000000","2025-07-06T00:00:00.000000000","2025-07-13T00:00:00.000000000","2025-07-20T00:00:00.000000000","2025-07-27T00:00:00.000000000","2025-08-03T00:00:00.000000000","2025-08-10T00:00:00.000000000","2025-08-17T00:00:00.000000000","2025-08-24T00:00:00.000000000","2025-08-31T00:00:00.000000000","2025-09-07T00:00:00.000000000","2025-09-14T00:00:00.000000000","2025-09-21T00:00:00.000000000","2025-09-28T00:00:00.000000000","2025-10-05T00:00:00.000000000","2025-10-12T00:00:00.000000000","2025-10-19T00:00:00.000000000","2025-10-26T00:00:00.000000000","2025-11-02T00:00:00.000000000","2025-11-09T00:00:00.000000000","2025-11-16T00:00:00.000000000","2025-11-23T00:00:00.000000000","2025-11-30T00:00:00.000000000","2025-12-07T00:00:00.000000000","2025-12-14T00:00:00.000000000","2025-12-21T00:00:00.000000000","2025-12-28T00:00:00.000000000","2026-01-04T00:00:00.000000000","2026-01-11T00:00:00.000000000","2026-01-18T00:00:00.000000000","2026-01-25T00:00:00.000000000","2026-02-01T00:00:00.000000000","2026-02-08T00:00:00.000000000","2026-02-15T00:00:00.000000000","2026-02-22T00:00:00.000000000","2026-03-01T00:00:00.000000000","2026-03-08T00:00:00.000000000","2026-03-15T00:00:00.000000000","2026-03-22T00:00:00.000000000","2026-03-29T00:00:00.000000000","2026-04-05T00:00:00.000000000","2026-04-12T00:00:00.000000000","2026-04-19T00:00:00.000000000","2026-04-26T00:00:00.000000000","2026-05-03T00:00:00.000000000","2026-05-10T00:00:00.000000000","2026-05-17T00:00:00.000000000","2026-05-24T00:00:00.000000000","2026-05-31T00:00:00.000000000","2026-06-07T00:00:00.000000000","2026-06-14T00:00:00.000000000","2026-06-21T00:00:00.000000000","2026-06-28T00:00:00.000000000","2026-07-05T00:00:00.000000000","2026-07-12T00:00:00.000000000","2026-07-19T00:00:00.000000000","2026-07-26T00:00:00.000000000","2026-08-02T00:00:00.000000000","2026-08-09T00:00:00.000000000","2026-08-16T00:00:00.000000000","2026-08-23T00:00:00.000000000","2026-08-30T00:00:00.000000000","2026-09-06T00:00:00.000000000","2026-09-13T00:00:00.000000000","2026-09-20T00:00:00.000000000","2026-09-27T00:00:00.000000000","2026-10-04T00:00:00.000000000","2026-10-11T00:00:00.000000000","2026-10-18T00:00:00.000000000","2026-10-25T00:00:00.000000000","2026-11-01T00:00:00.000000000","2026-11-08T00:00:00.000000000","2026-11-15T00:00:00.000000000","2026-11-22T00:00:00.000000000","2026-11-29T00:00:00.000000000","2026-12-06T00:00:00.000000000","2026-12-13T00:00:00.000000000","2026-12-20T00:00:00.000000000","2026-12-27T00:00:00.000000000","2027-01-03T00:00:00.000000000","2027-01-10T00:00:00.000000000","2027-01-17T00:00:00.000000000","2027-01-24T00:00:00.000000000","2027-01-31T00:00:00.000000000","2027-02-07T00:00:00.000000000","2027-02-14T00:00:00.000000000","2027-02-21T00:00:00.000000000","2027-02-28T00:00:00.000000000","2027-03-07T00:00:00.000000000","2027-03-14T00:00:00.000000000","2027-03-21T00:00:00.000000000","2027-03-28T00:00:00.000000000","2027-04-04T00:00:00.000000000","2027-04-11T00:00:00.000000000","2027-04-18T00:00:00.000000000","2027-04-25T00:00:00.000000000","2027-05-02T00:00:00.000000000","2027-05-09T00:00:00.000000000","2027-05-16T00:00:00.000000000","2027-05-23T00:00:00.000000000","2027-05-30T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"bIhuWiFInD8RpHWVqhCdPxaznoA\u002f3Z0\u002fjO5Uouetnj8K0YwVqoKfP7BpsMLGLaA\u002f3h9WFEycoD\u002fvs9Le5wyhP8VJvMKcf6E\u002fA4PyH230oT9+wG4TW2uiP0jaFnVo5KI\u002fmwmT1ZZfoz\u002fwwyd859yjPwBKlGRbXKQ\u002fyrD2PPPdpD+kLbZjr2GlPzNxdOWP56U\u002fB+AGe5Rvpj9TeXiHvPmmP8c+FRYHhqc\u002fCfJ\u002f2HIUqD+1\u002fdIk\u002fqSoPwphzfOmN6k\u002fNnYM32rMqT+va1MfR2OqP\u002flI4Yo4\u002fKo\u002fXFfWkzuXqz9zxqlGTDSsP0JjsEhm06w\u002fvDe11oR0rT+L5qTDoheuP1uVTHe6vK4\u002fMjUt7cVjrz\u002fR+rFZXwawP29W1PTOW7A\u002fNX0xIC6ysD+Nc+v7eAmxPyPgtG+rYbE\u002fb\u002fN\u002fKsG6sT+wIzqitRSyPzgUlROEb7I\u002fqfzcgSfLsj884dy2miezP\u002f3p0ELYhLM\u002fWiNnfNrisz+k7s6Am0G0P2Nl1zMVobQ\u002f8O0cQEEBtT8NPEYXGWK1P2XzUPKVw7U\u002fTB3u0bAltj+Wnu5+Yoi2PzPVv4qj67Y\u002fVYD4T2xPtz+dEPbytLO3P5l4imJ1GLg\u002f9Y+6WKV9uD8ZF41bPOO4P95h6r0xSbk\u002fpKuMoHyvuT\u002ftDwHzExa6P6MduXTufLo\u002fMPQstgLkuj9N1A0aR0u7P2QHidaxsrs\u002f2fqa9jgavD+aZXJb0oG8P5tI471z6bw\u002f\u002fpPprxJRvT+5NDuepLi9PxBI6dEeIL4\u002fsSsQcnaHvj9UG5aFoO6+PxAG+PSRVb8\u002fyT8kjD+8vz9HVjH+ThHAPwz\u002fJO9QRMA\u002fkMrg2R93wD9vyQf1tanAP1hQ+W0N3MA\u002fYXfjaSAOwT908toG6T\u002fBP3\u002f991xhccE\u002fxxR4f4OiwT8ZL+R9SdPBPwktO2WtA8I\u002fLS4gQakzwj8cewwdN2PCP3ywhAVRksI\u002f5NVQCfHAwj\u002f6CLc6Ee\u002fCP6JjuLCrHMM\u002fR8JPiLpJwz\u002fkDbLlN3bDP+arj\u002fUdosM\u002fu7RW7mbNwz\u002fDkHURDfjDP2CanawKIsQ\u002fDWMFG1pLxD95OKrG9XPEP3qGkCnYm8Q\u002fwrECz\u002fvCxD+PB85UW+nEP\u002f1dfWzxDsU\u002fAgGR3LgzxT8eiLOBrFfFP24x60\u002fHesU\u002fC1\u002fHUwSdxT+i1ImzXr7FP9ZTS7DR3sU\u002fFTcbp1j+xT\u002fSqxkS7xzGP0AujImQOsY\u002faOrrxDhXxj+tp+2b43LGPz\u002fmggeNjcY\u002fW9fTIjGnxj+02zEszL\u002fGP141AoZa18Y\u002fPp2gt9jtxj8xbjluQwPHPy8bm32XF8c\u002fCKj+4NEqxz+R38a77zzHPxYFNlruTcc\u002f38EZMstdxz8fE23jg2zHP6j\u002f7zgWesc\u002fl+C0KICGxz9tC6PUv5HHP86v7orTm8c\u002f4b6Fxrmkxz\u002f2tXEvcazHPxkqLpv4ssc\u002fFvbzDE+4xz9u8Pi1c7zHP6QSpPVlv8c\u002frf+1WSXBxz8G22WescHHP1hmcq4Kwcc\u002fkl8nozC\u002fxz+PHVfEI7zHP5VtSIjkt8c\u002fF7iYk3Oyxz89dxK50avHP94NePn\u002fo8c\u002fxBFDg\u002f+axz\u002fmH1iy0ZDHP7FVrw94hcc\u002f5I3xUPR4xz8WhApYSGvHPy0FsDJ2XMc\u002fbVfeGYBMxz8QCEpxaDvHP0NQx8YxKcc\u002f0kan0d4Vxz8FFwtycgHHPzV5LbDv68Y\u002fJKyiu1nVxj+UMY\u002fqs73GP9mT1bgBpcY\u002fjnw7x0aLxj\u002fcZ4bahnDGP99BkNrFVMY\u002f\u002fT5U0Qc4xj8\u002fQfTpUBrGP0sgt2+l+8U\u002fuSoAzQncxT+tOUCKgrvFP9ex4EwUmsU\u002f780o1sN3xT\u002fNkB0CllTFP1W+XMaPMMU\u002flzvzMLYLxT+GNy9nDubEP7x+bqSdv8Q\u002fG13pOGmYxD\u002fQcHqIdnDEP7nSYwnLR8Q\u002fIvgRQ2wexD8OstzMX\u002fTDPyiuxkyrycM\u002f69w7dlSewz+qIM8IYXLDPwio987WRcM\u002fE1bOnLsYwz8fmctOFevCP7cQhsjpvMI\u002fgWFy8z6Owj\u002f4lKS9Gl\u002fCP0lhkxiDL8I\u002f+bPd933\u002fwT+I2BJQEc\u002fBP1CSfRVDnsE\u002f2n7yOhltwT8fFKKwmTvBP5SL7mLKCcE\u002fUQlGObHXwD9ESwEVVKXAPzQrR9C4csA\u002fUTr1POU\u002fwD8UvI0j3wzAP+SDVoRYs78\u002ffk\u002f0lqRMvz9eWnDLreW+P3PMdFN\u002ffr4\u002fV3LzQyQXvj\u002fwO0yTp6+9P9mfgRcUSL0\u002ffz17hHTgvD+VFFdq03i8P1SfyTM7Ebw\u002fwxiNJLapuz\u002feMOBXTkK7P4BqFL8N27o\u002fbVgsIP5zuj\u002fA6IkUKQ26Py\u002fnrAeYprk\u002f89gBNlRAuT9VTsGrZtq4PwPA30PYdLg\u002fyQcOp7EPuD8Pf8pK+6q3P\u002f\u002fFgnC9Rrc\u002fGzLGJADjtj\u002fC24g+y3+2P4M9d14mHbY\u002fSlFa7hi7tT\u002fNE4wgqlm1P1FPfO\u002fg+LQ\u002fHItFHcSYtD8691EzWjm0P3wnEIKp2rM\u002f0mu3ILh8sz+3jxvtix+zP6fFj4sqw7I\u002fqn\u002fYZplnsj8M8iuw3QyyP+b4QF\u002f8srE\u002f\u002fBVsMvpZsT\u002fuOMqu2wGxP9n\u002feCClqrA\u002fKhzcmlpUsD+oB9\u002fx\u002f\u002f2vP20pTLsxVa8\u002fGpuoaFGurj+7eU1iZQmuPw+KR6NzZq0\u002fpaNwuoHFrD9oNZ7LlCasP0IW5JCxias\u002f\u002f9HqW9zuqj9doFgXGVaqP6MxTEhrv6k\u002fsnvoD9YqqT+tr\u002fAsXJioPyeBc\u002f3\u002fB6g\u002f0uWEgMN5pz91dQVYqO2mP7mRdsqvY6Y\u002f4H3axNrbpT+Qj5\u002fcKValP3SilVGd0qQ\u002f5vrsDzVRpD9IxD2y8NGjPylbl4PPVKM\u002fSJSWgdDZoj9dNYJe8mCiP1LWbIMz6qE\u002fc2VbEpJ1oT8WjG\u002foCwOhP7U0FaCekqA\u002fYncyk0ckoD\u002fJarK6B3CfP8th87ugm54\u002fY+MqdVPLnT+2mePBGP+cPy\u002fTkhLpNpw\u002fGkT4cLxymz9zSHmEirKaPw93dpZK9pk\u002fjWKalvM9mT+dbSAffImYP\u002fqjEnna2Jc\u002frJJ9oAQslz9kJplI8IKWPyyg5d+S3ZU\u002forw7lOE7lT89NM9W0Z2UP4nGIuBWA5Q\u002fpwzts2Zskz8sW+0k9diSP44FsFj2SJI\u002fyGBBS168kT9P7c7SIDORP5obNqMxrZA\u002fkCiAUYQqkD8fNJWuGFaPP2XcNyx6XY4\u002f9zNItRNrjT9a\u002fNC\u002fy36MP\u002fcFtqSImIs\u002fjyq4pTC4ij\u002fwkU7zqd2JP0DcVLLaCIk\u002fH96NAak5iD\u002fwrPr++m+HP0nMBc22q4Y\u002fbluCl8LshT+ONX+YBDOFP9QD7hxjfoQ\u002f9FIeicTOgz\u002fByQxdDySDP6quhjgqfoI\u002fPvYh3\u002fvcgT8YIwo8a0CBP1JLomVfqIA\u002f9aP8oL8UgD\u002f2\u002fE\u002fK5gp\u002fP8lep7zE9H0\u002fkryU4ejmfD85l4h3I+F7P+M9IzhF43o\u002f9bc6XR\u002fteT8+RJOlg\u002f54P\u002f7HS1lEF3g\u002fkpT\u002fTTQ3dz9C+J7qJl52P8YZACvwi3U\u002fL6spo2TAdD8UCFmCWftzPyZexZWkPHM\u002froUhSxyEcj\u002fDN96yl9FxPzBVLoLuJHE\u002fnfbOFPl9cD84BirdILlvP6AahHkcgW4\u002fhnRErplTbT9R7emBTjBsP8yBRFPyFms\u002fhJt82j0Haj8knLop6wBpPx80cq21A2g\u002f7QpVLFoPZz8RO\u002fDGliNmP9Uc+PYqQGU\u002fMdVFjtdkZD+zFIq1XpFjP2RquOqDxWI\u002fUYMu\u002fwsBYj9npZoVvUNhP3qnpJ9ejWA\u002fLji5tnK7Xz8="},"type":"scatter"},{"line":{"color":"white","width":2},"mode":"lines","name":"Actual","x":["2020-08-16T00:00:00.000000000","2020-08-23T00:00:00.000000000","2020-08-30T00:00:00.000000000","2020-09-06T00:00:00.000000000","2020-09-13T00:00:00.000000000","2020-09-20T00:00:00.000000000","2020-09-27T00:00:00.000000000","2020-10-04T00:00:00.000000000","2020-10-11T00:00:00.000000000","2020-10-18T00:00:00.000000000","2020-10-25T00:00:00.000000000","2020-11-01T00:00:00.000000000","2020-11-08T00:00:00.000000000","2020-11-15T00:00:00.000000000","2020-11-22T00:00:00.000000000","2020-11-29T00:00:00.000000000","2020-12-06T00:00:00.000000000","2020-12-13T00:00:00.000000000","2020-12-20T00:00:00.000000000","2020-12-27T00:00:00.000000000","2021-01-03T00:00:00.000000000","2021-01-10T00:00:00.000000000","2021-01-17T00:00:00.000000000","2021-01-24T00:00:00.000000000","2021-01-31T00:00:00.000000000","2021-02-07T00:00:00.000000000","2021-02-14T00:00:00.000000000","2021-02-21T00:00:00.000000000","2021-02-28T00:00:00.000000000","2021-03-07T00:00:00.000000000","2021-03-14T00:00:00.000000000","2021-03-21T00:00:00.000000000","2021-03-28T00:00:00.000000000","2021-04-04T00:00:00.000000000","2021-04-11T00:00:00.000000000","2021-04-18T00:00:00.000000000","2021-04-25T00:00:00.000000000","2021-05-02T00:00:00.000000000","2021-05-09T00:00:00.000000000","2021-05-16T00:00:00.000000000","2021-05-23T00:00:00.000000000","2021-05-30T00:00:00.000000000","2021-06-06T00:00:00.000000000","2021-06-13T00:00:00.000000000","2021-06-20T00:00:00.000000000","2021-06-27T00:00:00.000000000","2021-07-04T00:00:00.000000000","2021-07-11T00:00:00.000000000","2021-07-18T00:00:00.000000000","2021-07-25T00:00:00.000000000","2021-08-01T00:00:00.000000000","2021-08-08T00:00:00.000000000","2021-08-15T00:00:00.000000000","2021-08-22T00:00:00.000000000","2021-08-29T00:00:00.000000000","2021-09-05T00:00:00.000000000","2021-09-12T00:00:00.000000000","2021-09-19T00:00:00.000000000","2021-09-26T00:00:00.000000000","2021-10-03T00:00:00.000000000","2021-10-10T00:00:00.000000000","2021-10-17T00:00:00.000000000","2021-10-24T00:00:00.000000000","2021-10-31T00:00:00.000000000","2021-11-07T00:00:00.000000000","2021-11-14T00:00:00.000000000","2021-11-21T00:00:00.000000000","2021-11-28T00:00:00.000000000","2021-12-05T00:00:00.000000000","2021-12-12T00:00:00.000000000","2021-12-19T00:00:00.000000000","2021-12-26T00:00:00.000000000","2022-01-02T00:00:00.000000000","2022-01-09T00:00:00.000000000","2022-01-16T00:00:00.000000000","2022-01-23T00:00:00.000000000","2022-01-30T00:00:00.000000000","2022-02-06T00:00:00.000000000","2022-02-13T00:00:00.000000000","2022-02-20T00:00:00.000000000","2022-02-27T00:00:00.000000000","2022-03-06T00:00:00.000000000","2022-03-13T00:00:00.000000000","2022-03-20T00:00:00.000000000","2022-03-27T00:00:00.000000000","2022-04-03T00:00:00.000000000","2022-04-10T00:00:00.000000000","2022-04-17T00:00:00.000000000","2022-04-24T00:00:00.000000000","2022-05-01T00:00:00.000000000","2022-05-08T00:00:00.000000000","2022-05-15T00:00:00.000000000","2022-05-22T00:00:00.000000000","2022-05-29T00:00:00.000000000","2022-06-05T00:00:00.000000000","2022-06-12T00:00:00.000000000","2022-06-19T00:00:00.000000000","2022-06-26T00:00:00.000000000","2022-07-03T00:00:00.000000000","2022-07-10T00:00:00.000000000","2022-07-17T00:00:00.000000000","2022-07-24T00:00:00.000000000","2022-07-31T00:00:00.000000000","2022-08-07T00:00:00.000000000","2022-08-14T00:00:00.000000000","2022-08-21T00:00:00.000000000","2022-08-28T00:00:00.000000000","2022-09-04T00:00:00.000000000","2022-09-11T00:00:00.000000000","2022-09-18T00:00:00.000000000","2022-09-25T00:00:00.000000000","2022-10-02T00:00:00.000000000","2022-10-09T00:00:00.000000000","2022-10-16T00:00:00.000000000","2022-10-23T00:00:00.000000000","2022-10-30T00:00:00.000000000","2022-11-06T00:00:00.000000000","2022-11-13T00:00:00.000000000","2022-11-20T00:00:00.000000000","2022-11-27T00:00:00.000000000","2022-12-04T00:00:00.000000000","2022-12-11T00:00:00.000000000","2022-12-18T00:00:00.000000000","2022-12-25T00:00:00.000000000","2023-01-01T00:00:00.000000000","2023-01-08T00:00:00.000000000","2023-01-15T00:00:00.000000000","2023-01-22T00:00:00.000000000","2023-01-29T00:00:00.000000000","2023-02-05T00:00:00.000000000","2023-02-12T00:00:00.000000000","2023-02-19T00:00:00.000000000","2023-02-26T00:00:00.000000000","2023-03-05T00:00:00.000000000","2023-03-12T00:00:00.000000000","2023-03-19T00:00:00.000000000","2023-03-26T00:00:00.000000000","2023-04-02T00:00:00.000000000","2023-04-09T00:00:00.000000000","2023-04-16T00:00:00.000000000","2023-04-23T00:00:00.000000000","2023-04-30T00:00:00.000000000","2023-05-07T00:00:00.000000000","2023-05-14T00:00:00.000000000","2023-05-21T00:00:00.000000000","2023-05-28T00:00:00.000000000","2023-06-04T00:00:00.000000000","2023-06-11T00:00:00.000000000","2023-06-18T00:00:00.000000000","2023-06-25T00:00:00.000000000","2023-07-02T00:00:00.000000000","2023-07-09T00:00:00.000000000","2023-07-16T00:00:00.000000000","2023-07-23T00:00:00.000000000","2023-07-30T00:00:00.000000000","2023-08-06T00:00:00.000000000","2023-08-13T00:00:00.000000000","2023-08-20T00:00:00.000000000","2023-08-27T00:00:00.000000000","2023-09-03T00:00:00.000000000","2023-09-10T00:00:00.000000000","2023-09-17T00:00:00.000000000","2023-09-24T00:00:00.000000000","2023-10-01T00:00:00.000000000","2023-10-08T00:00:00.000000000","2023-10-15T00:00:00.000000000","2023-10-22T00:00:00.000000000","2023-10-29T00:00:00.000000000","2023-11-05T00:00:00.000000000","2023-11-12T00:00:00.000000000","2023-11-19T00:00:00.000000000","2023-11-26T00:00:00.000000000","2023-12-03T00:00:00.000000000","2023-12-10T00:00:00.000000000","2023-12-17T00:00:00.000000000","2023-12-24T00:00:00.000000000","2023-12-31T00:00:00.000000000","2024-01-07T00:00:00.000000000","2024-01-14T00:00:00.000000000","2024-01-21T00:00:00.000000000","2024-01-28T00:00:00.000000000","2024-02-04T00:00:00.000000000","2024-02-11T00:00:00.000000000","2024-02-18T00:00:00.000000000","2024-02-25T00:00:00.000000000","2024-03-03T00:00:00.000000000","2024-03-10T00:00:00.000000000","2024-03-17T00:00:00.000000000","2024-03-24T00:00:00.000000000","2024-03-31T00:00:00.000000000","2024-04-07T00:00:00.000000000","2024-04-14T00:00:00.000000000","2024-04-21T00:00:00.000000000","2024-04-28T00:00:00.000000000","2024-05-05T00:00:00.000000000","2024-05-12T00:00:00.000000000","2024-05-19T00:00:00.000000000","2024-05-26T00:00:00.000000000","2024-06-02T00:00:00.000000000","2024-06-09T00:00:00.000000000","2024-06-16T00:00:00.000000000","2024-06-23T00:00:00.000000000","2024-06-30T00:00:00.000000000","2024-07-07T00:00:00.000000000","2024-07-14T00:00:00.000000000","2024-07-21T00:00:00.000000000","2024-07-28T00:00:00.000000000","2024-08-04T00:00:00.000000000","2024-08-11T00:00:00.000000000","2024-08-18T00:00:00.000000000","2024-08-25T00:00:00.000000000","2024-09-01T00:00:00.000000000","2024-09-08T00:00:00.000000000","2024-09-15T00:00:00.000000000","2024-09-22T00:00:00.000000000","2024-09-29T00:00:00.000000000","2024-10-06T00:00:00.000000000","2024-10-13T00:00:00.000000000","2024-10-20T00:00:00.000000000","2024-10-27T00:00:00.000000000","2024-11-03T00:00:00.000000000","2024-11-10T00:00:00.000000000","2024-11-17T00:00:00.000000000","2024-11-24T00:00:00.000000000","2024-12-01T00:00:00.000000000","2024-12-08T00:00:00.000000000","2024-12-15T00:00:00.000000000","2024-12-22T00:00:00.000000000","2024-12-29T00:00:00.000000000","2025-01-05T00:00:00.000000000","2025-01-12T00:00:00.000000000","2025-01-19T00:00:00.000000000","2025-01-26T00:00:00.000000000","2025-02-02T00:00:00.000000000","2025-02-09T00:00:00.000000000","2025-02-16T00:00:00.000000000","2025-02-23T00:00:00.000000000","2025-03-02T00:00:00.000000000","2025-03-09T00:00:00.000000000","2025-03-16T00:00:00.000000000","2025-03-23T00:00:00.000000000","2025-03-30T00:00:00.000000000","2025-04-06T00:00:00.000000000","2025-04-13T00:00:00.000000000","2025-04-20T00:00:00.000000000","2025-04-27T00:00:00.000000000","2025-05-04T00:00:00.000000000","2025-05-11T00:00:00.000000000","2025-05-18T00:00:00.000000000","2025-05-25T00:00:00.000000000","2025-06-01T00:00:00.000000000","2025-06-08T00:00:00.000000000","2025-06-15T00:00:00.000000000","2025-06-22T00:00:00.000000000","2025-06-29T00:00:00.000000000","2025-07-06T00:00:00.000000000","2025-07-13T00:00:00.000000000","2025-07-20T00:00:00.000000000","2025-07-27T00:00:00.000000000","2025-08-03T00:00:00.000000000","2025-08-10T00:00:00.000000000","2025-08-17T00:00:00.000000000","2025-08-24T00:00:00.000000000","2025-08-31T00:00:00.000000000","2025-09-07T00:00:00.000000000","2025-09-14T00:00:00.000000000","2025-09-21T00:00:00.000000000","2025-09-28T00:00:00.000000000","2025-10-05T00:00:00.000000000","2025-10-12T00:00:00.000000000","2025-10-19T00:00:00.000000000","2025-10-26T00:00:00.000000000","2025-11-02T00:00:00.000000000","2025-11-09T00:00:00.000000000","2025-11-16T00:00:00.000000000","2025-11-23T00:00:00.000000000","2025-11-30T00:00:00.000000000","2025-12-07T00:00:00.000000000","2025-12-14T00:00:00.000000000","2025-12-21T00:00:00.000000000","2025-12-28T00:00:00.000000000","2026-01-04T00:00:00.000000000","2026-01-11T00:00:00.000000000","2026-01-18T00:00:00.000000000","2026-01-25T00:00:00.000000000","2026-02-01T00:00:00.000000000","2026-02-08T00:00:00.000000000","2026-02-15T00:00:00.000000000","2026-02-22T00:00:00.000000000","2026-03-01T00:00:00.000000000","2026-03-08T00:00:00.000000000","2026-03-15T00:00:00.000000000","2026-03-22T00:00:00.000000000","2026-03-29T00:00:00.000000000","2026-04-05T00:00:00.000000000","2026-04-12T00:00:00.000000000","2026-04-19T00:00:00.000000000","2026-04-26T00:00:00.000000000","2026-05-03T00:00:00.000000000","2026-05-10T00:00:00.000000000","2026-05-17T00:00:00.000000000","2026-05-24T00:00:00.000000000","2026-05-31T00:00:00.000000000","2026-06-07T00:00:00.000000000","2026-06-14T00:00:00.000000000","2026-06-21T00:00:00.000000000","2026-06-28T00:00:00.000000000","2026-07-05T00:00:00.000000000","2026-07-12T00:00:00.000000000","2026-07-19T00:00:00.000000000","2026-07-26T00:00:00.000000000","2026-08-02T00:00:00.000000000","2026-08-09T00:00:00.000000000","2026-08-16T00:00:00.000000000","2026-08-23T00:00:00.000000000","2026-08-30T00:00:00.000000000","2026-09-06T00:00:00.000000000","2026-09-13T00:00:00.000000000","2026-09-20T00:00:00.000000000","2026-09-27T00:00:00.000000000","2026-10-04T00:00:00.000000000","2026-10-11T00:00:00.000000000","2026-10-18T00:00:00.000000000","2026-10-25T00:00:00.000000000","2026-11-01T00:00:00.000000000","2026-11-08T00:00:00.000000000","2026-11-15T00:00:00.000000000","2026-11-22T00:00:00.000000000","2026-11-29T00:00:00.000000000","2026-12-06T00:00:00.000000000","2026-12-13T00:00:00.000000000","2026-12-20T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"q6qqyitJrj\u002fbtm2b\u002fUipPwAAAFA6F7A\u002fSZIkiWwkqj9u27YN+SqoP9u2bftMvaY\u002fkiRJ8o\u002fCpj9JkiSpBIemP9u2bXvvb6g\u002fAAAAwGkCpz+3bdv2hV+kP0mSJAmoraI\u002fJUmSRI\u002fXoT+3bdsWeCukP9u2bfuHr6M\u002ft23bdvMPpz\u002fbtm174yanP0mSJAnVhKg\u002fJUmSBAr5qT9JkiTJUxmlPyVJkmQyUaM\u002fJUmSJPggpj9JkiTJLtulP9u2bWuU+bQ\u002fSZIkCZVztj+SJEmSVT68P5IkSdK8YcY\u002ft23bJu7u0T8AAADgF2bPP9u2bftqjNQ\u002fbtu2bT1P4j8lSZLENmDjP0mSJIkRyuQ\u002fkiRJEjRm6T8lSZLEHTjlP27btq3bHOU\u002fkiRJkuyf3T+SJEmShEjiP0mSJImtZ+I\u002fkiRJkhwq3D+SJEmyRnbVP5IkSXJTxtQ\u002fSZIkST1M1T8AAAAgNWvSPyVJkmTJ39A\u002ft23btjzaxz9u27bNE03PP27bti36S9o\u002f27ZtO0w83z\u002fbtm275P3hP5IkSRIr3uQ\u002ft23b9nwC5D8lSZJERdvkP7dt29bX7+M\u002fJUmSRDir5z8AAABg4ZzvP0mSJAktZeo\u002fkiRJ0p\u002f76D8lSZLkF1jlPyVJkmQzvuY\u002f27ZtO4mE6T8lSZLE19HnP0mSJIkmTug\u002fbtu2LTQT8j+3bdtW88EFQCVJksRpfwRAt23bluGNDkAAAACghkwaQLdt21aHdhlAJUmSBB8IFUC3bduWZd4TQAAAAEBoURdASZIkKeTYF0AlSZKk1FkUQAAAAKAfUhNAbtu2ra59DkCSJEnS+iALQNu2bTviOxBAJUmSJDjCEUDbtm2bGHYOQLdt23bKRghAAAAA4LHdCEAAAADgZ38GQAAAAOCfiwhAkiRJMtyiCkCSJEmyN9wLQEmSJAkhvQhA27Zt2z8wBkCSJElya00GQAAAANDUCgNAt23bZmTuAEDbtm17weD2PyVJkoSZ9vQ\u002fbtu2Dbgp9T9JkiSpwqP1P0mSJKnVVvM\u002fkiRJ8i6j6z9JkiRJL6jwP27btg0oWvE\u002fJUmShK6G8z9JkiSpIL7yPwAAAIAyyvU\u002fSZIkicKk9D\u002fbtm27ieP0P9u2bTuGRvU\u002fbtu2bf+K8j+3bdu2RyrwPyVJksSube4\u002fbtu2rXUn7j+SJEmyA23sP5IkSbKC1+s\u002fJUmSxAr26j+3bdvWb+fqP0mSJInNx+g\u002fbtu2zSUS6D9JkiSJJEHpPyVJkqR3des\u002fbtu2DdsU5T8AAABg6qjiP27btq3w7eE\u002fSZIkqV2L4j\u002fbtm1bWObiP0mSJAkCqeA\u002fkiRJkp1+3D+SJElyhhvaPwAAAKDwDtw\u002ft23bttrJ4j8AAABAlZrnP9u2bXviN+g\u002fSZIkqfDt5z8lSZJEOZboP27btu01vec\u002fbtu2zZM06D+3bds2XVflP9u2bbtiSuI\u002fAAAAoCKD5D\u002fbtm07kKjkPwAAAODc1eM\u002fSZIkCWZ95D8lSZKk5mrlPwAAAIBOP+Q\u002fSZIk6ZS\u002f4j+3bdvWRgniPyVJktTwLeA\u002fAAAAgMC64D8lSZKEtIngP0mSJKmW8uE\u002fAAAAAL7j3T+3bds2TG3YP27bts0F8do\u002ft23bNvhE2z+SJEkSGDDbP9u2bbsbQNw\u002ft23bduGJ3D\u002fbtm3b35TbP9u2bRtVRdo\u002fAAAAwBy\u002f2T+3bdu2bV3WP5IkSTJzxtQ\u002fAAAAAE4s1D8AAABgQHTTP5IkSZJ90dI\u002fSZIkqVwq0z8lSZKk9bPTP5IkSRIbLNM\u002ft23b1qI60j9JkiQJy9jSP7dt21b3StU\u002fkiRJcko81z9u27btAFfaP9u2bRvoG9s\u002f27ZtW6Dd2T9JkiSpfqHaP9u2bXtJ1d4\u002fbtu2Da9p4D9u27Zdi9\u002fgPyVJkmT4CuM\u002fJUmS1EsM4T9u27atfjHgP7dt2\u002fZPtd8\u002ft23b9kmp3D8lSZIEMGHcP27bti0WAN0\u002ft23btoJh3z+3bdv2dlHgP0mSJAl7neM\u002f27ZtW5WN5j\u002fbtm2bB\u002fHmPyVJkkRja+Q\u002fSZIkiW5u5j8AAADAS6XjP0mSJFknrOE\u002fAAAAgGip3D8lSZKkUN3dP27bti3FGNw\u002fkiRJEtOB2z8AAAAAD5bbP5IkSbIOCt0\u002fAAAAoMVO3D9u27ZNdJrcP0mSJKmTL9k\u002fbtu2LbXm1D\u002fbtm27WU7VPyVJkmS5ZNM\u002fSZIkCSKP0z+3bdtWQKXVP27btu2CydQ\u002f27Zte+II0z9JkiRJoz\u002fQPwAAAIBTXNA\u002fbtu2rVsE0j+3bdtmB1jQP0mSJGlELM8\u002fAAAAQBpS0D9u27a9nvjQP0mSJGmkZNI\u002f27Zt+9Qv0D\u002fbtm1rKk7QPwAAAMB3k9E\u002fJUmStD230D+3bduWepzPP0mSJOldh9A\u002fSZIkCQ8U1D+3bdu2vDHbP5IkSZKG0eQ\u002fAAAAQNbT6z8lSZIkYRzoPwAAAGBipuM\u002ft23bNnaP4j8lSZJEnibjPyVJkqShg+M\u002fAAAAgD9D4z9u27Yt6t7hP9u2bbuc0d8\u002fkiRJcp7y2D\u002fbtm37QWXZPyVJkgTbS9c\u002fkiRJcrpp1D+3bdvWOjDTP9u2bdvCstE\u002fSZIkSVtc0j\u002fbtm17mLnSPyVJkpSCq9A\u002fJUmSFL5A0D\u002fbtm1b6mXQPwAAAMCjA9M\u002ft23btqa60j9JkiQJzxLUP27btq0QXtU\u002fJUmS5FIj1D8lSZJEnI\u002fSP5IkSXKji9E\u002fSZIkKU\u002fb0T+SJEkynPnPP0mSJEkRj88\u002fkiRJ8sQyzz8lSZIUeK3RP9u2bbtjrdQ\u002fJUmSBIdQ1D\u002fbtm3bdMPRP9u2bXsqIdI\u002fkiRJUprV0j+3bds2fW7SP0mSJElNv9E\u002fkiRJMqDa0T+3bdu2w6DTP9u2bduAUdM\u002fbtu2jb0j0T8lSZLkQbvRP7dt29bw9M4\u002f27ZtG8BXyz9u27aNahHLPyVJkkTjico\u002fAAAAQHhzyD8AAADgB2HIPyVJksRO7sQ\u002fAAAAAMI6xD+3bdt2xKfCP0mSJNm7gME\u002f27ZtW34hvj+SJEmSCAe9PwAAAKBnv70\u002fSZIkafr0vj+3bdu2zn7AP27btg1ToMI\u002ft23blhjPvT9JkiRJrEu3P5IkSfI\u002fNrY\u002fbtu2DYGdtT8AAACArji1PwAAAOAHILU\u002ft23btuIntT9JkiRJrEO1PwAAAGBbwbM\u002ft23b9ihcsz+3bdv2BuWzP5IkSVI4grQ\u002f27Zt21JItD+SJEnSA9qyP7dt2xalCrQ\u002fJUmSxECWsz9JkiSJg0eyPyVJkuRZy7E\u002ft23b1o6xrT9JkiRp3nGqPwAAAKCvoqs\u002fSZIkaddDqT\u002fbtm2bRAKpP27bti3K9qg\u002fbtu2DT9xqD+3bdvWnMinP0mSJAlEkKU\u002fkiRJksFNpT9u27YtaT+kP0mSJEmAIKY\u002fbtu2bQKKpD9u27btJvyjP27btg1e+KI\u002ft23bFqD7oj+SJEmS8zumPwAAAADC+aw\u002fJUmSZEa1sT9u27bNVp+tP27btk08rKs\u002fbtu27Y7+pz\u002fbtm1baj+mP27btq3XeqQ\u002fSZIkSbjdoT+SJElS6gihP9u2bXvYwp8\u002fAAAAgBT3nD8AAACwaKacPw=="},"type":"scatter"},{"line":{"color":"pink","dash":"dot","width":2.5},"mode":"lines","name":"Base","x":["2026-12-27T00:00:00.000000000","2027-01-03T00:00:00.000000000","2027-01-10T00:00:00.000000000","2027-01-17T00:00:00.000000000","2027-01-24T00:00:00.000000000","2027-01-31T00:00:00.000000000","2027-02-07T00:00:00.000000000","2027-02-14T00:00:00.000000000","2027-02-21T00:00:00.000000000","2027-02-28T00:00:00.000000000","2027-03-07T00:00:00.000000000","2027-03-14T00:00:00.000000000","2027-03-21T00:00:00.000000000","2027-03-28T00:00:00.000000000","2027-04-04T00:00:00.000000000","2027-04-11T00:00:00.000000000","2027-04-18T00:00:00.000000000","2027-04-25T00:00:00.000000000","2027-05-02T00:00:00.000000000","2027-05-09T00:00:00.000000000","2027-05-16T00:00:00.000000000","2027-05-23T00:00:00.000000000","2027-05-30T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"s1bp2C7KnT9zrUVz60mdP7fmJ\u002f5zJJs\u002fKFY\u002fPWoimj8C1TbuaymZP8f1waNP0Zg\u002f8EMcuHyEmD\u002fPMU2tTvKWPw5yjN\u002fJbpY\u002f08hVDtGRlj8\u002f9KOqynyWP0lKFzjVN5c\u002fgcgln2dPmD9eKfYF3uWXP3geVpe7JJY\u002fpxDnXdRRlT84TKRaVYaUPzTYL4xTPpQ\u002fa0dEbYv\u002fkz9xnsWS5raSP0D7By9wS5I\u002fDNARDQ9okj9MI6k44VaSPw=="},"type":"scatter"},{"line":{"color":"lime"},"mode":"lines","name":"Bear 68%","visible":true,"x":["2026-12-27T00:00:00.000000000","2027-01-03T00:00:00.000000000","2027-01-10T00:00:00.000000000","2027-01-17T00:00:00.000000000","2027-01-24T00:00:00.000000000","2027-01-31T00:00:00.000000000","2027-02-07T00:00:00.000000000","2027-02-14T00:00:00.000000000","2027-02-21T00:00:00.000000000","2027-02-28T00:00:00.000000000","2027-03-07T00:00:00.000000000","2027-03-14T00:00:00.000000000","2027-03-21T00:00:00.000000000","2027-03-28T00:00:00.000000000","2027-04-04T00:00:00.000000000","2027-04-11T00:00:00.000000000","2027-04-18T00:00:00.000000000","2027-04-25T00:00:00.000000000","2027-05-02T00:00:00.000000000","2027-05-09T00:00:00.000000000","2027-05-16T00:00:00.000000000","2027-05-23T00:00:00.000000000","2027-05-30T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"UTIki8DLmT9Cmx9kGBGXPwVv34U6AJQ\u002fQQcGLa88kj9ujL0NFL+QP5o3X5EQqo8\u002fxrbByMsXjj\u002f87NA3\u002fimLP+D2Rnj5rIk\u002fRnVSQO8GiT\u002fLsnUfQjKIP42vP7m0R4g\u002fQlfc5QigiD\u002f7mtsBHnCHP26uSNIwDIU\u002f4Eo1VAirgz+BqnvfnWWCP\u002fYGmrhFpoE\u002f2MFp2Ir5gD923xfR7PB+PwTb6\u002fA6fX0\u002f1mUaQcnzfD9doDwtJCp8Pw=="},"type":"scatter"},{"line":{"color":"yellow"},"mode":"lines","name":"Bull 68%","visible":true,"x":["2026-12-27T00:00:00.000000000","2027-01-03T00:00:00.000000000","2027-01-10T00:00:00.000000000","2027-01-17T00:00:00.000000000","2027-01-24T00:00:00.000000000","2027-01-31T00:00:00.000000000","2027-02-07T00:00:00.000000000","2027-02-14T00:00:00.000000000","2027-02-21T00:00:00.000000000","2027-02-28T00:00:00.000000000","2027-03-07T00:00:00.000000000","2027-03-14T00:00:00.000000000","2027-03-21T00:00:00.000000000","2027-03-28T00:00:00.000000000","2027-04-04T00:00:00.000000000","2027-04-11T00:00:00.000000000","2027-04-18T00:00:00.000000000","2027-04-25T00:00:00.000000000","2027-05-02T00:00:00.000000000","2027-05-09T00:00:00.000000000","2027-05-16T00:00:00.000000000","2027-05-23T00:00:00.000000000","2027-05-30T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"eKiAYJ0yoT+pUwVzsZWiP1jUAF+vZqI\u002fk33kHBy0oj\u002fpCn\u002fQzt+iP2U4gjZOaqM\u002fVe9N9Gzuoz\u002fJ2FNeulWjP7\u002fWwhQei6M\u002fVLidGtpJpD83+yHRX9OkPyyholb0HaY\u002fTiyPaMTlpz8tISom70CoP6shW5ivLac\u002f+G7SnLz7pj+xbsaBicOmPz4qP4WKEqc\u002fyxZYzPJmpz88V9FSLHqmP2jnU05Ih6Y\u002fl4RxQc03pz9owYVND6+nPw=="},"type":"scatter"},{"line":{"color":"green"},"mode":"lines","name":"Bear 95%","visible":"legendonly","x":["2026-12-27T00:00:00.000000000","2027-01-03T00:00:00.000000000","2027-01-10T00:00:00.000000000","2027-01-17T00:00:00.000000000","2027-01-24T00:00:00.000000000","2027-01-31T00:00:00.000000000","2027-02-07T00:00:00.000000000","2027-02-14T00:00:00.000000000","2027-02-21T00:00:00.000000000","2027-02-28T00:00:00.000000000","2027-03-07T00:00:00.000000000","2027-03-14T00:00:00.000000000","2027-03-21T00:00:00.000000000","2027-03-28T00:00:00.000000000","2027-04-04T00:00:00.000000000","2027-04-11T00:00:00.000000000","2027-04-18T00:00:00.000000000","2027-04-25T00:00:00.000000000","2027-05-02T00:00:00.000000000","2027-05-09T00:00:00.000000000","2027-05-16T00:00:00.000000000","2027-05-23T00:00:00.000000000","2027-05-30T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"ZE33AFxtlj+MnJ+luUiSP2pVe3Qnt40\u002fKgi959SwiT8aWV+vE4aGP7NL2CLrbYQ\u002fIMMbpmOxgj8p4H9\u002fMUmAP8Mn0URKyX0\u002fHmMzLUwlfD8aXWU\u002fNmt6P+w5F1Etx3k\u002f8gtFxrFWeT9DvPwM61x3PxLBkpX1V3Q\u002fN0OL1pF1cj8XjRzedshwP\u002fh2N3r+VW8\u002fr0QRqjBabT8EayIE\u002fw9qPzThXkWhOWg\u002fIrw6+2Q3Zz8S9A0QoQ5mPw=="},"type":"scatter"},{"line":{"color":"orange"},"mode":"lines","name":"Bull 95%","visible":"legendonly","x":["2026-12-27T00:00:00.000000000","2027-01-03T00:00:00.000000000","2027-01-10T00:00:00.000000000","2027-01-17T00:00:00.000000000","2027-01-24T00:00:00.000000000","2027-01-31T00:00:00.000000000","2027-02-07T00:00:00.000000000","2027-02-14T00:00:00.000000000","2027-02-21T00:00:00.000000000","2027-02-28T00:00:00.000000000","2027-03-07T00:00:00.000000000","2027-03-14T00:00:00.000000000","2027-03-21T00:00:00.000000000","2027-03-28T00:00:00.000000000","2027-04-04T00:00:00.000000000","2027-04-11T00:00:00.000000000","2027-04-18T00:00:00.000000000","2027-04-25T00:00:00.000000000","2027-05-02T00:00:00.000000000","2027-05-09T00:00:00.000000000","2027-05-16T00:00:00.000000000","2027-05-23T00:00:00.000000000","2027-05-30T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"svwiuSDFoz95EyTIGmmnP\u002fpC+Zuotag\u002fAR4PkId2qj\u002fWehTsW\u002fGrPx7iVaJ+7q0\u002fHrIP72nirz+\u002f3BU+9AGwP+B9v0Y2tbA\u002fgtZwuP3fsT\u002f546AjbOGyP7ZU6RPlmbQ\u002fzCbZPBnxtj\u002fMgKQFtwG4P5jCHB\u002fMobc\u002fTCRNzYkauD8rX6qpBYi4P1eMlWthhbk\u002fdjWkhgaMuj9hUmiG0iO6P5woBsvv1Lo\u002fmHnVY61LvD\u002flBgQ\u002fxIS9Pw=="},"type":"scatter"},{"line":{"color":"blue"},"mode":"lines","name":"Bear 99%","visible":"legendonly","x":["2026-12-27T00:00:00.000000000","2027-01-03T00:00:00.000000000","2027-01-10T00:00:00.000000000","2027-01-17T00:00:00.000000000","2027-01-24T00:00:00.000000000","2027-01-31T00:00:00.000000000","2027-02-07T00:00:00.000000000","2027-02-14T00:00:00.000000000","2027-02-21T00:00:00.000000000","2027-02-28T00:00:00.000000000","2027-03-07T00:00:00.000000000","2027-03-14T00:00:00.000000000","2027-03-21T00:00:00.000000000","2027-03-28T00:00:00.000000000","2027-04-04T00:00:00.000000000","2027-04-11T00:00:00.000000000","2027-04-18T00:00:00.000000000","2027-04-25T00:00:00.000000000","2027-05-02T00:00:00.000000000","2027-05-09T00:00:00.000000000","2027-05-16T00:00:00.000000000","2027-05-23T00:00:00.000000000","2027-05-30T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"YllKgSRgkz8MGF+Sa62MP1LPRo4RxYU\u002f+MzLFF3MgT+0foox67l9PyHOvWS+z3k\u002fv8j5TGuxdj\u002fOzkLL0gtzP4CO9dco0nA\u002fm5pNR5LDbj9Wlt8gRf1rP+z0gX6zg2o\u002fsNmoTu02aT9MlUX+CXtmPxaVpxyH8mI\u002fI9AW5FWqYD\u002f\u002fdCl1IGhdP1PhfXS2q1o\u002fM9ZS7OFKWD80D17LLPtUP5TQWr+Q\u002fVI\u002ftJbkqiS9UT+SQEE\u002faG9QPw=="},"type":"scatter"},{"line":{"color":"red"},"mode":"lines","name":"Bull 99%","visible":"legendonly","x":["2026-12-27T00:00:00.000000000","2027-01-03T00:00:00.000000000","2027-01-10T00:00:00.000000000","2027-01-17T00:00:00.000000000","2027-01-24T00:00:00.000000000","2027-01-31T00:00:00.000000000","2027-02-07T00:00:00.000000000","2027-02-14T00:00:00.000000000","2027-02-21T00:00:00.000000000","2027-02-28T00:00:00.000000000","2027-03-07T00:00:00.000000000","2027-03-14T00:00:00.000000000","2027-03-21T00:00:00.000000000","2027-03-28T00:00:00.000000000","2027-04-04T00:00:00.000000000","2027-04-11T00:00:00.000000000","2027-04-18T00:00:00.000000000","2027-04-25T00:00:00.000000000","2027-05-02T00:00:00.000000000","2027-05-09T00:00:00.000000000","2027-05-16T00:00:00.000000000","2027-05-23T00:00:00.000000000","2027-05-30T00:00:00.000000000"],"y":{"dtype":"f8","bdata":"RNWXUqHcpj\u002f3m5BB\u002f8WtP3lPOkekyrA\u002ftUnLcSP8sj8qWGFpyAK1P5RNw95leLc\u002fBPsAEQX6uT+WQAZxtge7P\u002fI0H8LvKb0\u002fCYm9A+QXwD\u002frVJpNEILBP5hAwgj4pMM\u002fpbF\u002fg26Rxj9BHYbANF\u002fIP7ezr2cVvMg\u002f2mHXdtT4yT\u002f8IODnxi7LPxS29odiDM0\u002fR2FXOowCzz+\u002fz\u002fugMFPPP\u002fqD4wzGedA\u002fEIAlSgbK0T98w2JYlP3SPw=="},"type":"scatter"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"dark"},"paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"xaxis":{"anchor":"y","domain":[0.0,1.0],"tickfont":{"size":14},"title":{"text":""},"tickformat":"%b %d, %Y","fixedrange":false,"showgrid":true,"gridcolor":"#1e293b"},"yaxis":{"anchor":"x","domain":[0.0,1.0],"type":"log","tickfont":{"size":14},"title":{"text":"Price (USD) - Log Scale"},"tickformat":"~s","tickvals":[0.001,0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,500000],"fixedrange":false,"showgrid":true,"gridcolor":"#1e293b","color":"#a0aab8"},"title":{"text":""},"font":{"size":14},"margin":{"l":60,"r":40,"t":20,"b":40},"legend":{"font":{"color":"white"},"orientation":"h","yanchor":"top","y":-0.1,"xanchor":"center","x":0.5},"showlegend":true,"height":650,"plot_bgcolor":"#0b0e14","paper_bgcolor":"#0b0e14","hovermode":"x unified"},                        {"displayModeBar": true, "scrollZoom": false, "responsive": true, "displaylogo": false}                    )                };            </script>        </div>
+                </div>
+
+                <div class="table-container">
+                    <h2 style="color: #ffffff; font-size: 1.2rem; margin-top: 0;">Raw Data Matrix (USD)</h2>
+                    <table border="1" class="dataframe data-table" id="forecastTable">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Date</th>
+      <th>Bear 99.7%</th>
+      <th>Bear 95%</th>
+      <th>Bear 68%</th>
+      <th>Base</th>
+      <th>Bull 68%</th>
+      <th>Bull 95%</th>
+      <th>Bull 99.7%</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2026-12-27</td>
+      <td>$0.01892</td>
+      <td>$0.0219</td>
+      <td>$0.02519</td>
+      <td>$0.02909</td>
+      <td>$0.03359</td>
+      <td>$0.03861</td>
+      <td>$0.04465</td>
+    </tr>
+    <tr>
+      <td>2027-01-03</td>
+      <td>$0.014</td>
+      <td>$0.01786</td>
+      <td>$0.02253</td>
+      <td>$0.0286</td>
+      <td>$0.0363</td>
+      <td>$0.04572</td>
+      <td>$0.05815</td>
+    </tr>
+    <tr>
+      <td>2027-01-10</td>
+      <td>$0.01063</td>
+      <td>$0.01451</td>
+      <td>$0.01953</td>
+      <td>$0.02651</td>
+      <td>$0.03594</td>
+      <td>$0.04826</td>
+      <td>$0.06559</td>
+    </tr>
+    <tr>
+      <td>2027-01-17</td>
+      <td>$0.008691</td>
+      <td>$0.01254</td>
+      <td>$0.01781</td>
+      <td>$0.02552</td>
+      <td>$0.03653</td>
+      <td>$0.05169</td>
+      <td>$0.07416</td>
+    </tr>
+    <tr>
+      <td>2027-01-24</td>
+      <td>$0.007257</td>
+      <td>$0.011</td>
+      <td>$0.01635</td>
+      <td>$0.02457</td>
+      <td>$0.03686</td>
+      <td>$0.05458</td>
+      <td>$0.08207</td>
+    </tr>
+    <tr>
+      <td>2027-01-31</td>
+      <td>$0.006302</td>
+      <td>$0.009975</td>
+      <td>$0.01546</td>
+      <td>$0.02424</td>
+      <td>$0.03792</td>
+      <td>$0.05846</td>
+      <td>$0.09168</td>
+    </tr>
+    <tr>
+      <td>2027-02-07</td>
+      <td>$0.00554</td>
+      <td>$0.009127</td>
+      <td>$0.01469</td>
+      <td>$0.02394</td>
+      <td>$0.03893</td>
+      <td>$0.06227</td>
+      <td>$0.1015</td>
+    </tr>
+    <tr>
+      <td>2027-02-14</td>
+      <td>$0.00465</td>
+      <td>$0.007952</td>
+      <td>$0.01326</td>
+      <td>$0.02241</td>
+      <td>$0.03776</td>
+      <td>$0.06253</td>
+      <td>$0.1056</td>
+    </tr>
+    <tr>
+      <td>2027-02-21</td>
+      <td>$0.004107</td>
+      <td>$0.007272</td>
+      <td>$0.01254</td>
+      <td>$0.02191</td>
+      <td>$0.03817</td>
+      <td>$0.06527</td>
+      <td>$0.1139</td>
+    </tr>
+    <tr>
+      <td>2027-02-28</td>
+      <td>$0.003755</td>
+      <td>$0.006872</td>
+      <td>$0.01222</td>
+      <td>$0.02204</td>
+      <td>$0.03963</td>
+      <td>$0.06982</td>
+      <td>$0.1257</td>
+    </tr>
+    <tr>
+      <td>2027-03-07</td>
+      <td>$0.003417</td>
+      <td>$0.00645</td>
+      <td>$0.01181</td>
+      <td>$0.02196</td>
+      <td>$0.04068</td>
+      <td>$0.07375</td>
+      <td>$0.1368</td>
+    </tr>
+    <tr>
+      <td>2027-03-14</td>
+      <td>$0.003237</td>
+      <td>$0.006293</td>
+      <td>$0.01186</td>
+      <td>$0.02267</td>
+      <td>$0.0432</td>
+      <td>$0.08047</td>
+      <td>$0.1535</td>
+    </tr>
+    <tr>
+      <td>2027-03-21</td>
+      <td>$0.003078</td>
+      <td>$0.006186</td>
+      <td>$0.01202</td>
+      <td>$0.02374</td>
+      <td>$0.04667</td>
+      <td>$0.08962</td>
+      <td>$0.1763</td>
+    </tr>
+    <tr>
+      <td>2027-03-28</td>
+      <td>$0.002744</td>
+      <td>$0.005704</td>
+      <td>$0.01144</td>
+      <td>$0.02334</td>
+      <td>$0.04737</td>
+      <td>$0.09378</td>
+      <td>$0.1904</td>
+    </tr>
+    <tr>
+      <td>2027-04-04</td>
+      <td>$0.002313</td>
+      <td>$0.004967</td>
+      <td>$0.01028</td>
+      <td>$0.02162</td>
+      <td>$0.04527</td>
+      <td>$0.09231</td>
+      <td>$0.1932</td>
+    </tr>
+    <tr>
+      <td>2027-04-11</td>
+      <td>$0.002034</td>
+      <td>$0.004507</td>
+      <td>$0.009604</td>
+      <td>$0.02082</td>
+      <td>$0.04489</td>
+      <td>$0.09415</td>
+      <td>$0.2029</td>
+    </tr>
+    <tr>
+      <td>2027-04-18</td>
+      <td>$0.001795</td>
+      <td>$0.004097</td>
+      <td>$0.008983</td>
+      <td>$0.02004</td>
+      <td>$0.04446</td>
+      <td>$0.09583</td>
+      <td>$0.2124</td>
+    </tr>
+    <tr>
+      <td>2027-04-25</td>
+      <td>$0.001628</td>
+      <td>$0.003825</td>
+      <td>$0.008618</td>
+      <td>$0.01977</td>
+      <td>$0.04506</td>
+      <td>$0.09969</td>
+      <td>$0.2269</td>
+    </tr>
+    <tr>
+      <td>2027-05-02</td>
+      <td>$0.001483</td>
+      <td>$0.003583</td>
+      <td>$0.008288</td>
+      <td>$0.01953</td>
+      <td>$0.04571</td>
+      <td>$0.1037</td>
+      <td>$0.2423</td>
+    </tr>
+    <tr>
+      <td>2027-05-09</td>
+      <td>$0.001281</td>
+      <td>$0.003181</td>
+      <td>$0.007554</td>
+      <td>$0.01828</td>
+      <td>$0.0439</td>
+      <td>$0.1021</td>
+      <td>$0.2447</td>
+    </tr>
+    <tr>
+      <td>2027-05-16</td>
+      <td>$0.001159</td>
+      <td>$0.002957</td>
+      <td>$0.0072</td>
+      <td>$0.01787</td>
+      <td>$0.044</td>
+      <td>$0.1048</td>
+      <td>$0.2574</td>
+    </tr>
+    <tr>
+      <td>2027-05-23</td>
+      <td>$0.001083</td>
+      <td>$0.002834</td>
+      <td>$0.007068</td>
+      <td>$0.01798</td>
+      <td>$0.04535</td>
+      <td>$0.1105</td>
+      <td>$0.278</td>
+    </tr>
+    <tr>
+      <td>2027-05-30</td>
+      <td>$0.001003</td>
+      <td>$0.002693</td>
+      <td>$0.006876</td>
+      <td>$0.01791</td>
+      <td>$0.04626</td>
+      <td>$0.1153</td>
+      <td>$0.2967</td>
+    </tr>
+  </tbody>
+</table>
+                </div>
+
+                <div class="text-card">
+                    <h2>SARIMAX Forecasting Methodology</h2>
+                    <p>This analysis provides a projection of <strong>SAND's valuation against the US Dollar (USD)</strong> using a Seasonal ARIMA model combined with a Box-Cox transformation to normalize historical volatility.</p>
+                    <ul style="padding-left: 20px;">
+                        <li><strong><span style="color:lime">Bear Case:</span></strong> The lower bound of the confidence interval, representing a pessimistic rotation out of the asset.</li>
+                        <li><strong><span style="color:pink">Base Case:</span></strong> The mathematical mean trajectory projected by the algorithm.</li>
+                        <li><strong><span style="color:yellow">Bull Case:</span></strong> The upper bound of the confidence interval, representing an optimistic outperformance.</li>
+                        <li><strong><span style="color:#60a5fa">Poly Channel (±2σ):</span></strong> A quadratic log-price regression envelope spanning history and the full 23-week forecast horizon. Only the two-standard-deviation channel is shown.</li>
+                    </ul>
+                    <p>The confidence levels used are 68%, 95%, and 99.7%. This acts as a mathematical cone illustrating the probability that the actual price will fall within the Bear and Bull bounds over the next 23 weeks.</p>
+                    <p style="color: #64748b; font-size: 0.8rem; margin-top: 20px;">NOT FINANCIAL ADVICE. FOR EDUCATIONAL PURPOSES ONLY.</p>
+                </div>
+            </div>
+        <!-- cw:seo-footer -->
+<style>
+.cw-seo-footer{max-width:1400px;margin:32px auto 0;padding:24px;border-top:1px solid #1e293b;
+background:#0b0e14;color:#94a3b8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+font-size:14px;line-height:1.6;border-radius:12px;}
+.cw-seo-footer h2{font-size:15px;color:#e2e8f0;margin:0 0 8px;font-weight:600;}
+.cw-seo-footer a{color:#38bdf8;text-decoration:none;}
+.cw-seo-footer a:hover{text-decoration:underline;}
+.cw-seo-footer ul{list-style:none;padding:0;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:8px 18px;}
+.cw-seo-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;padding-top:18px;border-top:1px solid #1e293b;}
+.cw-seo-cta a{background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);
+padding:10px 16px;border-radius:8px;font-weight:600;}
+.cw-seo-footer .cw-app-card{width:auto;margin:18px 0 0;}
+</style>
+<nav class="cw-seo-footer" aria-label="More CryptoWeeklies research">
+<h2>More The Sandbox research</h2>
+<ul><li><a href="sand-usd_price_with_risk">20-Week SMA Risk</a></li><li><a href="SAND_Summary_Risk_Analysis">200-Week Moving Average Risk</a></li><li><a href="SAND_lin_reg_price_with_risk">DCA &amp; Regression Fair Value</a></li><li><a href="SAND_BTC_Price_Forecast_And_Analysis">Price Forecast — BTC pair</a></li><li><a href="SAND_Price_TWAP_Gravity_Analysis">TWAP / Gravity Risk — Price Twap Gravity Analysis</a></li><li><a href="SAND_Price_TWAP_Risk_Analysis">TWAP / Gravity Risk — Price Twap Risk Analysis</a></li></ul>
+<h2>Related assets</h2>
+<ul><li><a href="reports/CKB">Nervos Network</a></li><li><a href="reports/COMP5692">Compound</a></li><li><a href="reports/COTI">COTI</a></li><li><a href="reports/CRO">Cronos</a></li></ul>
+<p>New here? <a href="price-forecast-explained">What is Price Forecast?</a> — plain-English explainer, no jargon.</p>
+<div class="cw-seo-cta">
+<a href="https://cryptoweeklies.com/reports/">See all 168 assets →</a>
+<a href="https://www.youtube.com/@cryptoweeklies" target="_blank" rel="noopener">Watch the daily breakdown →</a>
+</div>
+<!-- cw:app-card -->
+<style>
+.cw-app-card{box-sizing:border-box;width:auto;max-width:1400px;margin:24px auto;padding:16px 20px;
+display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;
+background:#0b0e14;border:1px solid #1e293b;border-radius:12px;text-align:left;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+.cw-app-card.cw-app-inset{width:min(1400px,calc(100% - 32px));}
+.cw-app-card *{box-sizing:border-box;}
+.cw-app-card .cw-app-copy{flex:1 1 300px;min-width:0;}
+.cw-app-card p{margin:0;padding:0;}
+.cw-app-card p.cw-app-kicker{font-size:12px;line-height:1.4;font-weight:700;letter-spacing:.6px;
+text-transform:uppercase;color:#38bdf8;}
+.cw-app-card p.cw-app-line{margin-top:4px;font-size:15px;line-height:1.5;font-weight:500;color:#e2e8f0;}
+.cw-app-card .cw-app-stores{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;}
+.cw-app-card a.cw-app-ios,.cw-app-card a.cw-app-play{display:inline-flex;align-items:center;gap:9px;
+min-height:44px;padding:8px 16px;border-radius:8px;font-size:15px;line-height:1;font-weight:700;
+text-decoration:none;white-space:nowrap;}
+.cw-app-card a.cw-app-ios{background:#000;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);}
+.cw-app-card a.cw-app-play{background:#3DDC84;color:#03050a;}
+.cw-app-card a.cw-app-ios:hover,.cw-app-card a.cw-app-play:hover{filter:brightness(1.12);text-decoration:none;}
+.cw-app-card a.cw-app-ios:hover{color:#fff;}
+.cw-app-card a.cw-app-play:hover{color:#03050a;}
+.cw-app-card a svg{width:20px;height:20px;flex:0 0 auto;}
+.cw-app-card a.cw-app-android{display:inline-block;padding:8px 0;font-size:13px;line-height:1.4;
+color:#94a3b8;text-decoration:underline;text-underline-offset:3px;}
+.cw-app-card a.cw-app-android:hover{color:#e2e8f0;}
+</style>
+<aside class="cw-app-card" aria-label="CryptoWeeklies mobile apps">
+<div class="cw-app-copy">
+<p class="cw-app-kicker">On iPhone & Android</p>
+<p class="cw-app-line">Explore TWAP, Gravity Risk, SMA, phase and forecast research in the free apps. Keep track with optional alerts and a Home Screen widget. Navigation and model coverage differ by platform.</p>
+<p class="cw-app-line"><a href="https://cryptoweeklies.com/start">Start with one asset →</a></p>
+</div>
+<div class="cw-app-stores">
+<a class="cw-app-ios" href="https://apps.apple.com/us/app/cryptoweeklies-risk-alerts/id6815463434" target="_blank" rel="noopener" aria-label="Download CryptoWeeklies for iPhone on the App Store"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="1.5" width="12" height="21" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 4.4h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="18.9" r="1.1" fill="currentColor"/></svg>App Store</a>
+<a class="cw-app-play" href="https://play.google.com/store/apps/details?id=com.cryptoweeklies.app" target="_blank" rel="noopener" aria-label="Get CryptoWeeklies for Android on Google Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="#00A0FF" d="M1.6 1.4a2 2 0 0 0-.47 1.4v18.4c0 .58.17 1.05.5 1.4l.06.06L12 12.12v-.24z"/><path fill="#FFC107" d="M15.5 8.45 3.34 1.55C2.62 1.15 1.99 1.2 1.6 1.6L12 12z"/><path fill="#00E676" d="m15.4 15.6-3.4-3.48v-.24L15.4 8.4l.08.05 4.1 2.33c1.17.66 1.17 1.75 0 2.42l-4.1 2.33z"/><path fill="#FF3A44" d="M15.5 15.55 12 12 1.6 22.4c.39.4 1.02.45 1.74.05z"/></svg>Google Play</a>
+</div>
+</aside>
+<script>
+(function () {
+  try {
+    if (window.self !== window.top ||
+        String(navigator.userAgent || '').indexOf('CryptoWeekliesApp') !== -1) {
+      var card = document.currentScript && document.currentScript.previousElementSibling;
+      if (card) { card.style.display = 'none'; }
+    }
+  } catch (err) { /* cross-origin parent: leave the card visible */ }
+})();
+</script>
+<!-- /cw:app-card -->
+</nav>
+<script>
+/* The homepage embeds this exact file in #chart-iframe. The block above is in
+   the served markup for crawlers; inside a frame it is chrome the reader did
+   not ask for, so drop it there and only there. */
+(function () {
+  try {
+    if (window.self !== window.top) {
+      var nav = document.currentScript && document.currentScript.previousElementSibling;
+      while (nav && nav.className !== 'cw-seo-footer') { nav = nav.previousElementSibling; }
+      if (nav) { nav.style.display = 'none'; }
+    }
+  } catch (err) { /* cross-origin parent: leave the block visible */ }
+})();
+</script>
+<!-- /cw:seo-footer -->
+</body>
+        </html>
+        
